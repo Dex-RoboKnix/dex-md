@@ -533,5 +533,10 @@
     "name": "p6/timer-due",
     "node": "L4.E07",
     "input": "{ timers: [{ id, skill, issue?, due: ISO8601, every?: \"30m\"|\"12h\"|\"1d\"|\"1w\", note, status }], now: ISO8601 }"
+  },
+  {
+    "name": "p6/wayfind-check",
+    "node": "L4.E03",
+    "input": "{ text: string }"
   }
 ]

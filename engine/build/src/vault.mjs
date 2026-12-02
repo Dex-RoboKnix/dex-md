@@ -45,6 +45,8 @@
 //   node dex-vault/.dex/vault.mjs issues [--json]
 //        the instance issues folder, 05_actions/issues/: each issue with its status and DEX838 line checked, what is blocked,
 //        and the next issue a loop can work. Read-only. With no issues there, dex-loop reads 05_actions/actions.md.
+//   node dex-vault/.dex/vault.mjs wayfind --check <file>
+//        check a wayfind block (destination, open decisions with routes, fog, out of scope; every item tagged). Read-only.
 //
 // Paths come from this file's location (dex-vault/.dex/), so it works from any folder. The node folders are the vault;
 // the flat layer files are generated from them. Never edit a flat layer file by hand.
@@ -1311,10 +1313,22 @@ async function issuesCmd(a) {
   for (const s of pick.skipped) console.log(`Skipped: ${s.id}: ${s.why}.`);
   console.log(pick.next ? `Next: ${pick.next}.` : 'Next: none (no open issue, or every open issue is blocked).');
 }
+// ---- wayfind: check a wayfind block (M1 #120, #126) ------------------------------------------------------
+// The step between dex-grill and dex-spec writes a "## Wayfind" block (destination, open decisions with routes, fog,
+// out of scope) as a proposal for a node. This checks it. Read-only; exits 1 when the block is not valid.
+async function wayfindCmd(a) {
+  const file = typeof a.check === 'string' ? path.resolve(a.check) : '';
+  if (!file) die('Usage: vault.mjs wayfind --check <file>');
+  if (!fs.existsSync(file)) die(`No such file: ${file}`);
+  const r = (await lib()).run('p6/wayfind-check', { text: readText(file) });
+  if (!r.ok) die(`wayfind: ${r.error}`);
+  if (r.valid) console.log(`Wayfind block in ${a.check}: valid. ${r.decisions.length} open decision(s): ${r.decisions.map((d) => d.route).join(', ') || 'none'}.`);
+  else { console.log(`Wayfind block in ${a.check}: ${r.problems.length} problem(s).\n${r.problems.map((p) => `  ${p}`).join('\n')}`); process.exitCode = 1; }
+}
 
 // ---- main -------------------------------------------------------------------------
 const a = args(process.argv.slice(2));
 const cmd = a._[0];
-const commands = { scaffold, place, adapt, fold, check, migrate, modules: modulesCmd, run: runCmd, classify: classifyCmd, checkpoint: checkpointCmd, park: parkCmd, resume: resumeCmd, inbox: inboxCmd, answer: answerCmd, timer: timerCmd, digest: digestCmd, brief: briefCmd, issues: issuesCmd, audit: auditCmd };
-if (!commands[cmd]) die('Usage: node dex-vault/.dex/vault.mjs <scaffold|place|adapt|fold|check|audit|migrate|modules|run|classify|checkpoint|park|resume|inbox|answer|timer|digest|brief|issues> ...');
+const commands = { scaffold, place, adapt, fold, check, migrate, modules: modulesCmd, run: runCmd, classify: classifyCmd, checkpoint: checkpointCmd, park: parkCmd, resume: resumeCmd, inbox: inboxCmd, answer: answerCmd, timer: timerCmd, digest: digestCmd, brief: briefCmd, issues: issuesCmd, wayfind: wayfindCmd, audit: auditCmd };
+if (!commands[cmd]) die('Usage: node dex-vault/.dex/vault.mjs <scaffold|place|adapt|fold|check|audit|migrate|modules|run|classify|checkpoint|park|resume|inbox|answer|timer|digest|brief|issues|wayfind> ...');
 Promise.resolve(commands[cmd](a)).catch((e) => die(`Error: ${e.message}`));

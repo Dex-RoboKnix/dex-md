@@ -55,6 +55,20 @@ test('an issue whose line does not parse is skipped with the reason, and never p
   assert.match(r.stdout, /Next: none/);
 });
 
+test('wayfind --check passes a valid block, and exits 1 with the problems on a bad one (M1 #126)', () => {
+  const s = sandbox();
+  const good = '## Wayfind (#120, 2026-12-02)\n### Destination\n- 0.13 released. [DOCUMENT]\n### Open decisions\n- Phase reading (route: dex-grill) [UNSURE]\n### Fog\n- None. [MODEL]\n### Out of scope\n- 1.0. [DOCUMENT]\n';
+  s.write('05_actions/work/wayfind-120.md', good);
+  const ok = s.run('wayfind', '--check', 'dex-vault/05_actions/work/wayfind-120.md');
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.match(ok.stdout, /valid\. 1 open decision\(s\): dex-grill\./);
+  s.write('05_actions/work/wayfind-bad.md', good.replace('(route: dex-grill)', '(route: wayfinder)').replace(/### Fog\n[^\n]*\n/, ''));
+  const bad = s.run('wayfind', '--check', 'dex-vault/05_actions/work/wayfind-bad.md');
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /missing "### Fog"/);
+  assert.match(bad.stdout, /unknown route "wayfinder"/);
+});
+
 test('no issues folder: issues says the loop reads actions.md, and writes nothing', () => {
   const s = sandbox();
   const before = fs.readdirSync(s.vault).sort();
