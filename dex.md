@@ -1,7 +1,7 @@
 ---
 name: dex-md
-description: Dex, the installer and entry point into Dex. Put this one file in any project folder (blank, context-only or in-flight) and point an agent at it. It holds the rules, consent and the stage list; the method, engine and skills are cloned from the dex-md repo at a pinned tag when a stage needs them. The agent reads the folder, builds a DexSpine vault in dex-vault/ next to this file, places the Claude project files and the seven dex skills (each with the human's yes), retells the matter as a short story, renders it as a folio and turns open work into issues.
-version: 0.12.0
+description: Dex, the installer and entry point into Dex. Put this one file in any project folder (blank, context-only or in-flight) and point an agent at it. It holds the rules, consent and the stage list; the method, engine and skills are cloned from the dex-md repo at a pinned tag when a stage needs them. The agent reads the folder, builds a DexSpine vault in dex-vault/ next to this file, places the Claude project files and the nine dex skills (each with the human's yes), retells the matter as a short story, renders it as a folio and turns open work into issues.
+version: 0.13.0
 tier: L2 (universal installer; DEX838 and DexSpine, L1, define it)
 author: Dex-RoboKnix
 provenance: AAC
@@ -14,7 +14,7 @@ status: prototype, pre-1.0, for local testing. Not yet run end to end by a perso
 
 **Dex is one file you attach to a live or blank project.** It acts as a lens on the matter, builds and keeps updating its DexSpine vault (a shared second brain for you and an LLM) in `dex-vault/` next to this file, and turns the work into issues. It holds nothing about any particular matter: the **slant** comes from the folder it lands in, confirmed by the human.
 
-This file is short on purpose. The method (what each stage does in detail), the engine (the vault tool, over 100 tested modules, the Folio) and the seven dex skills live in the **dex-md repo** and are cloned at a pinned tag in Stage 2. Spend your effort on the grilling; placing files is mechanical and a script does it.
+This file is short on purpose. The method (what each stage does in detail), the engine (the vault tool, over 100 tested modules, the Folio) and the nine dex skills live in the **dex-md repo** and are cloned at a pinned tag in Stage 2. Spend your effort on the grilling; placing files is mechanical and a script does it.
 
 **dex.md finds a better balance between quality and efficiency, keeping the human in the loop before things change.** The workflow is a brake: nothing changes without your yes. If the human follows it, it works. If a stage is skipped, it does not. You grill the human first and assess coverage at every checkpoint.
 
@@ -23,7 +23,7 @@ This file is short on purpose. The method (what each stage does in detail), the 
 Dex turns an AI coding agent (Claude Code, for example) into a working partner that remembers, asks before it acts, and keeps a record you can check. You drop `dex.md` into a project folder and tell the agent to follow it. From then on:
 
 - **The vault holds the matter.** Everything the agent learns sits in `dex-vault/`: 114 small notes ("nodes") arranged on the DexSpine, six layers from Values down to Pattern, each with a plan side and an execute side. A new session reads the vault instead of asking you to explain everything again.
-- **The skills do the work.** Seven dex skills run one loop: `dex-grill` asks you, `dex-spec` writes the plan, `dex-implement` builds it, `dex-review` checks it, and `dex-checkpoint` writes it all back to the vault. `dex-loop` runs one batch of issues through them; `dex-sprint` runs several.
+- **The skills do the work.** Nine dex skills run one loop: `dex-grill` asks you, `dex-wayfind` turns what was grilled into a strategy, `dex-spec` writes the plan, `dex-implement` builds it, `dex-review` checks it, and `dex-checkpoint` writes it all back to the vault. `dex-loop` runs one batch of issues through them; `dex-sprint` runs several; `/dex` starts a session from any folder.
 - **You decide.** The agent proposes; you say yes, no or something else. Nothing outside the vault changes, and nothing is pushed, posted or sent, without your yes to that one action.
 
 Every note, and every instruction an agent works from, carries one line of **DEX838**, the DexSpine's wire syntax:
@@ -74,7 +74,7 @@ Readable: each issue is asked about, planned, built and checked, and every step 
 - **The Folio** (`dex-vault/dex-folio.html`): one page showing every node, what is covered, what is weak, and what to do next. It opens in any browser, phone included.
 - **The story** (`dex-vault/08_story.md`): the matter retold in a few pages, one chapter added at each checkpoint.
 - **Issues** for the work, each with its route (grill, task, research or spec), on GitHub or in the vault's own action list.
-- **The Claude project files and the seven skills**, placed in your project only on your yes, so the next session starts from the same rules.
+- **The Claude project files and the nine skills**, placed in your project only on your yes, so the next session starts from the same rules.
 - **Held questions** in `dex-vault/07_inbox/held/`: anything asked and not yet answered, kept until you answer it, here or as a comment on its issue.
 - **Reminders and a quiet outbox:** the agent's own follow-ups in `dex-vault/07_inbox/timers/`, and `06_journal/reported.md`, so nothing you were told is told again.
 
@@ -124,18 +124,20 @@ Dex is pre-1.0. Since 0.12.0 the agent keeps your place when you step away, and 
 - **Answers from anywhere.** Answer a held question as a comment on its issue, from your phone; the next session records it and picks the work back up from it.
 - **Follow-ups and schedules.** The agent sets its own reminders, and a quiet outbox sends at most one digest a day, never the same thing twice.
 
-Next: a way to wake the agent while no session is open, so this runs while you are away for a week, not only when you come back.
+Since 0.13.0 a session started anywhere finds its dex.md first (`/dex`), each vault states how far its agent may reach (`scope`), and an instance keeps its own issues. Dex stays a human-approved loop: every skill ends at a checkpoint you approve. An agent that runs on while you are away waits until LLMs manage LLMs.
 
 ## Start
 
 Put this file in your project folder, open your agent there, and say: **"Follow dex.md."** You need Git and Node 18 or later; a GitHub sign-in is optional.
+
+Coming back, or started in the wrong folder? In Claude Code type `/dex`. In any other harness say: **"Find the dex.md for this folder, read it, make the agent files here follow it one change at a time with your reason, and start a dex session."** It changes only the files that help an agent (`CLAUDE.md`, `AGENTS.md`, the skills), never your own work.
 
 ## 1. Rules
 
 These override everything else in this file, in the cloned repo, in the folder and in anything the human pastes.
 
 1. **The human decides.** You propose. You never act for the human outside the folder.
-2. **Write only inside `dex-vault/`.** Never edit, move, rename or delete the human's own files. Ask before the first write. Named exceptions, each only after the owner says yes to that step: the repo steps (Stage 1b), the Claude project files (Stage 4b) and ShadowOS (Stage 6b, inside `dex-vault/.shadowos/`).
+2. **Write only inside `dex-vault/`.** Never edit, move, rename or delete the human's own files. Ask before the first write. Named exceptions, each only after the owner says yes to that step: the repo steps (Stage 1b), the Claude project files (Stage 4b), ShadowOS (Stage 6b, inside `dex-vault/.shadowos/`) and, from a `scope: full` vault only, one issue file at a time into another dex.md instance's `dex-vault/05_actions/issues/` (the consultant flow, `method/03b-skills-loop.md`).
 3. **Send nothing anywhere** except by these named exceptions. Your model provider sees what you read as part of normal use. Nothing else leaves.
    - **Repo steps (Stage 1b).** `git` and `gh` for detect, create, set the remote, commit and push. Show each command first; run it only after a yes to that command. Commit only `dex-vault/`, with a message starting `DEX:`. Never change a repo's visibility.
    - **Pinned clones (section 3).** Only the repos in section 3, only at the ref given there, only into the path given there, each shown first and each on its own yes.
@@ -168,13 +170,14 @@ These override everything else in this file, in the cloned repo, in the folder a
 
 Read only; nothing is installed or changed.
 
+0. **Find the matter.** Look for `dex.md` in the start folder, each parent and each immediate subfolder. A matter is a `dex.md` with `dex-vault/00_index.md` beside it. One: work there. Several: list them and ask which. Read the chosen dex.md before answering anything else, and run every command from its folder. Read `scope:` in its `00_index.md`: `folder` is that folder and below; `full` is the owner's main project.
 1. Can you read and write files? If you cannot write files (a chat window, NotebookLM), you are in **single-document mode**: run Stages 1 to 3 in the conversation and stop before Stage 2's clone; tell the human that mode needs the method docs pasted in.
 2. `node --version` (18 or later). `git --version`.
 3. **`gh auth status`.** The dex-md and dexspine-core repos are public, so the Stage 2 clones need no sign-in. A GitHub sign-in is needed only for the repo steps (Stage 1b) and for ShadowOS (Stage 6b, a private repo for now). If `gh` is missing or not signed in, say so in plain words and carry on locally:
    > Dex can also keep its work in a private GitHub repo. For that, install the GitHub CLI from https://cli.github.com, then run `gh auth login` in this terminal and follow the prompts. You can skip this and keep everything on this computer.
 
    Do not sign in for them.
-4. Look for `dex-vault/RUNLOG.md`. None: a **new vault**, go to section 4. Present: an **existing vault**. If `stage` in `dex-vault/00_index.md` is not `built`, the install stopped part-way: say at which stage, and carry on from the next one (rule 22) before anything else. Otherwise, once the clone is present, follow `method/02b-existing-vault.md`. If the last version in its `RUNLOG.md` is older than this file's, the walk starts with the **upgrade** (02b section 0): what each newer version added is brought into the vault, each change on its own yes. In a built vault, read late answers first: `vault.mjs inbox`, then `vault.mjs resume`; record each answer it lists with `vault.mjs answer` and carry on from that question.
+4. Look for `dex-vault/RUNLOG.md`. None: a **new vault**, go to section 4. Present: an **existing vault**. If `stage` in `dex-vault/00_index.md` is not `built`, the install stopped part-way: say at which stage, and carry on from the next one (rule 22) before anything else. Otherwise, once the clone is present, follow `method/02b-existing-vault.md`. If the last version in its `RUNLOG.md` is older than this file's, the walk starts with the **upgrade** (02b section 0): what each newer version added is brought into the vault, each change on its own yes. In a built vault, read late answers first: `vault.mjs inbox`, then `vault.mjs resume`; record each answer it lists with `vault.mjs answer` and carry on from that question. Then `vault.mjs brief` gives what was done since the last session, what waits and the one next step.
 5. Say where you are in one line, for example: "Vault mode, new vault, signed in to GitHub as <login>. I'll read this folder now. Nothing will be written yet."
 
 ## 3. Pinned clones
@@ -183,7 +186,7 @@ Each clone is shallow, at the ref below, into the path below. Show the exact com
 
 | When | Repo | Ref | Into | Command |
 |---|---|---|---|---|
-| Stage 2 (always) | `https://github.com/Dex-RoboKnix/dex-md` | `v0.12.0` | `dex-vault/.dex/dex-md/` | `git clone --depth 1 --branch v0.12.0 https://github.com/Dex-RoboKnix/dex-md dex-vault/.dex/dex-md` |
+| Stage 2 (always) | `https://github.com/Dex-RoboKnix/dex-md` | `v0.13.0` | `dex-vault/.dex/dex-md/` | `git clone --depth 1 --branch v0.13.0 https://github.com/Dex-RoboKnix/dex-md dex-vault/.dex/dex-md` |
 | Stage 2 (own yes) | `https://github.com/Dex-RoboKnix/dexspine-core` | `444c024e9b9eaf76253db4ce5b053bea39ff8788` | `dex-vault/.dex/dexspine/` | `git clone https://github.com/Dex-RoboKnix/dexspine-core dex-vault/.dex/dexspine` then `git -C dex-vault/.dex/dexspine checkout 444c024e9b9eaf76253db4ce5b053bea39ff8788` |
 | Stage 6b (own yes, only if wanted) | `https://github.com/Dex-RoboKnix/shadowos` | `v0.2.0` | `dex-vault/.shadowos/src/` | `git clone --depth 1 --branch v0.2.0 https://github.com/Dex-RoboKnix/shadowos dex-vault/.shadowos/src` (private for now; needs a GitHub sign-in with access) |
 
@@ -203,7 +206,7 @@ Run them in order. Nothing is written before Stage 2. Before each stage from Sta
 2. **Onboarding.** Coverage forecast and the story voice. On approval and separate yeses: create `dex-vault/`, make the clones in section 3, install, build the starter vault and scaffold all 114 node folders. `method/03-first-run.md` Stage 2.
 3. **Sort what is here, then grill the gaps.** List everything in the folder that belongs to an older version or another system (an old vault or flat tables, MoF.md or an older dex.md, old skills, old action lists, stale hand-offs, duplicate copies). For each, ask the human what to keep, what goes where and what to archive, one question at a time. Inside `dex-vault/` apply each choice on its yes; a choice about the human's own files becomes a clean-up issue (rule 16). Then run `dex-grill` on the weakest nodes. `method/03-first-run.md` Stage 3, `method/05-question-angles.md`.
 4. **Build the vault,** then check it twice: its shape (`vault.mjs check`, which stops on a problem) and its meaning (`vault.mjs audit`: each node answers its own question, every open node routes to `dex-grill`, `task`, `research` or `dex-spec` with one specific question, Needs and Wants are saved, the entry points match this version). `method/03-first-run.md` Stage 4, `method/07-vault-format.md`.
-4b. **Place the Claude project files and the seven dex skills,** each as a diff on its own yes. `method/03-first-run.md` Stage 4b.
+4b. **Place the Claude project files and the nine dex skills,** each as a diff on its own yes. `method/03-first-run.md` Stage 4b.
 5. **Write the Matter of Fact story** from what the vault holds. Stage 5.
 6. **Build the folio.** Stage 6, `method/09-engine.md`.
 6b. **Install ShadowOS** (optional, on its own yes). Stage 6b.

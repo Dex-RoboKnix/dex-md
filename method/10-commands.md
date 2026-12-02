@@ -20,7 +20,7 @@ The human can say any of these. They are plain names that work in any harness.
 | `dex maintain` | Health check and rebuild (update action 5) |
 | `dex story` | Write or rewrite the Matter of Fact story (Stage 5) |
 | `dex folio` | Fold the node folders and rebuild the Folio |
-| `dex skills` | Show the seven dex skills and which are placed in `.claude/skills/` |
+| `dex skills` | Show the nine dex skills and which are placed in `.claude/skills/` |
 | `dex audit` | Run `vault.mjs audit`: nodes that do not answer their own question, open nodes with no route or a generic one, missing Needs and Wants, stale entry points, action statuses. `dex audit <file>` checks a draft document's trace list |
 | `dex sort` | List what belongs to an older version or another system and ask, item by item, what to keep, what goes where and what to archive (Stage 3) |
 | `dex slant` | Show or change the slant and lens |

@@ -15,6 +15,8 @@ Start with one line, so the human knows where they are and how long it takes:
 ```
 Readable: name the vault, the skill and the issue, and roughly how many questions are coming. "park" saves the place with `node dex-vault/.dex/vault.mjs park`.
 
+> **Find the matter first.** No `dex-vault/` in this folder: run `/dex` (dex.md section 2, step 0), then run every command from the matter's folder.
+
 ## Hard rules
 
 1. **Review as a stranger.** Read the spec first, then the diff, as if someone else built it. Do not edit code during the review; write the verdict, then fix in dex-implement.

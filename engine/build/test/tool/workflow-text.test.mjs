@@ -4,12 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Checks the workflow text that the agent reads: the seven skills, the why-ladder, the node template and the rules.
+// Checks the workflow text that the agent reads: the nine skills, the why-ladder, the node template and the rules.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
-const SKILLS = ['dex-grill', 'dex-spec', 'dex-implement', 'dex-review', 'dex-checkpoint', 'dex-loop', 'dex-sprint'];
+const SKILLS = ['dex', 'dex-grill', 'dex-wayfind', 'dex-spec', 'dex-implement', 'dex-review', 'dex-checkpoint', 'dex-loop', 'dex-sprint'];
 
-test('all seven skills are present, named in their frontmatter', () => {
+test('all nine skills are present, named in their frontmatter', () => {
   for (const s of SKILLS) assert.match(read(`skills/${s}.md`), new RegExp(`^---\\nname: ${s}\\n`), s);
 });
 
@@ -39,16 +39,29 @@ test('rule 17 and dex-grill mark what the agent posts, so inbox never reads it a
   assert.match(read('engine/build/lib/p6/inbox-events.mjs'), /export const AGENT_MARK = '<!-- dex:agent -->';/);
 });
 
-test('a session reads late answers first: dex.md, the CLAUDE.md template and dex-loop say inbox, then resume, then answer', () => {
-  assert.match(read('dex.md'), /In a built vault, read late answers first: `vault\.mjs inbox`, then `vault\.mjs resume`; record each answer it lists with `vault\.mjs answer`/);
+test('a session reads late answers first: dex.md, the CLAUDE.md template and dex-loop say inbox, then resume, then answer, then brief', () => {
+  assert.match(read('dex.md'), /In a built vault, read late answers first: `vault\.mjs inbox`, then `vault\.mjs resume`; record each answer it lists with `vault\.mjs answer` and carry on from that question\. Then `vault\.mjs brief`/);
   const t = read('templates/dex-claude.md');
-  assert.match(t, /^8\. \*\*Late answers first\.\*\* At the start of a session, and on each `\/loop` tick, run `node dex-vault\/\.dex\/vault\.mjs inbox` then `vault\.mjs resume` before anything else\./m);
+  assert.match(t, /^8\. \*\*Late answers first\.\*\* At the start of a session, and on each `\/loop` tick, run `node dex-vault\/\.dex\/vault\.mjs inbox`, then `vault\.mjs resume`, then `vault\.mjs brief`, before anything else\. No `dex-vault\/` in this folder: find the matter first/m);
   assert.match(t, /^1\. \*\*The human decides\.\*\*[^\n]*`<!-- dex:agent -->`/m);
   assert.match(t, /commands: [^)]*\bpark, resume, inbox, answer\b/);
   const loop = read('skills/dex-loop.md');
   assert.ok(loop.indexOf('## 0b. Late answers first') > 0 && loop.indexOf('## 0b. Late answers first') < loop.indexOf('## 1. Pick the issue'), 'dex-loop reads late answers before it picks');
-  assert.match(loop, /node dex-vault\/\.dex\/vault\.mjs inbox\nnode dex-vault\/\.dex\/vault\.mjs resume\n/);
+  assert.match(loop, /node dex-vault\/\.dex\/vault\.mjs inbox\nnode dex-vault\/\.dex\/vault\.mjs resume\nnode dex-vault\/\.dex\/vault\.mjs brief\n/);
   assert.match(loop, /Each run ends one way: send the human one message, decide there is nothing to send, or park a new question/);
+});
+
+test('0.13 (M1 #120): a session finds its dex.md first, in dex.md, every skill and the template; rule 2 names the consultant write', () => {
+  const md = read('dex.md');
+  assert.match(md, /^0\. \*\*Find the matter\.\*\* Look for `dex\.md` in the start folder, each parent and each immediate subfolder\./m);
+  assert.match(md, /In Claude Code type `\/dex`\. In any other harness say: \*\*"Find the dex\.md for this folder/);
+  for (const f of ['dex.md', 'method/01-rules.md']) {
+    const rule = read(f).split('\n').find((l) => l.startsWith('2. **Write only inside `dex-vault/`.**'));
+    assert.match(rule, /from a `scope: full` vault only, one issue file at a time into another dex\.md instance's `dex-vault\/05_actions\/issues\/`/, f);
+  }
+  for (const s of SKILLS.filter((x) => x !== 'dex')) assert.match(read(`skills/${s}.md`), /\*\*Find the matter first\.\*\* No `dex-vault\/` in this folder: run `\/dex`/, s);
+  assert.match(read('skills/dex.md'), /never the owner's project work files/);
+  assert.match(read('method/02b-existing-vault.md'), /^\| 0\.13\.0 \|/m);
 });
 
 test('the quiet outbox: dex-loop and the CLAUDE.md template send only what digest gives, at most one a day', () => {

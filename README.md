@@ -27,7 +27,7 @@ The agent tells you what it can do and writes nothing until you say yes. It fetc
 |---|---|
 | **A vault** | `dex-vault/`, next to `dex.md`: 114 small notes, one per question, arranged on the DexSpine (six layers from Values down to Pattern). Plain markdown files you can read, diff and keep in git. |
 | **The Folio** | `dex-vault/dex-folio.html`: one page that shows what is covered, what is weak and what to do next. Opens offline, on a phone too. |
-| **Seven skills** | One loop for every piece of work: `dex-grill` asks you, `dex-spec` writes the plan, `dex-implement` builds it, `dex-review` checks it, `dex-checkpoint` writes it back. `dex-loop` runs a batch of issues through them; `dex-sprint` runs several batches. |
+| **Nine skills** | One loop for every piece of work: `dex-grill` asks you, `dex-wayfind` shapes what is still open into a strategy, `dex-spec` writes the plan, `dex-implement` builds it, `dex-review` checks it, `dex-checkpoint` writes it back. `dex-loop` runs a batch of issues through them; `dex-sprint` runs several batches. `/dex` starts a session from any folder. |
 | **A journal** | Your words, kept twice: the original, never edited, and a spelling-checked copy for anything shared. |
 | **Issues** | The open work, each with its route (ask you, do it, research it, or spec it), on GitHub or in the vault's own action list. |
 | **A story** | The matter retold in a few pages, one chapter added at each checkpoint. |
@@ -41,6 +41,15 @@ The agent tells you what it can do and writes nothing until you say yes. It fetc
 | A prototype gets built before anyone agreed what was needed. | The goal and what counts as done come first; a five-phase plan is agreed; each phase is reviewed before the next. |
 | Files are moved, pushed or posted while you were not looking. | One yes per action. The agent writes only inside the vault; anything else waits for you. |
 | An interruption, or a closed session, loses the thread. | The open question is held in the vault and asked again. A new session picks up where the last one stopped. |
+
+## New in 0.13.0: the human-approved loop finds its way in
+
+- **`/dex`, from any folder.** Started one folder up, or in another harness? `/dex` (or one sentence) finds the matter's dex.md before anything else, and keeps the files that help an agent (`CLAUDE.md`, `AGENTS.md`, the skills) in step, one change at a time with the reason. Your own work files are never touched.
+- **A re-entry brief.** Each session opens with what was done since you were last here, each item with its receipt, then what waits and the one next step.
+- **Scope.** Each vault says how far its agent may reach: `folder` (this folder and below) or `full` (your main project).
+- **Issues without a tracker.** A vault keeps its own issues in `05_actions/issues/`; the loop picks the next unblocked one.
+- **Wayfind.** When a grill leaves decisions open, `dex-wayfind` turns it into a strategy (where it ends up, what is still open and where each goes, what is unknown, what is out) before the spec is written.
+- **Still your loop.** Every skill ends at a checkpoint you approve. Nothing runs on while you are away.
 
 ## New in 0.12.0: it keeps going when you step away
 
@@ -94,7 +103,7 @@ This repo holds everything `dex.md` fetches. **What dex.md uses it for:** at Sta
 | `method/` | What each stage does, in detail | The agent reads the file each stage names |
 | `engine/` | The vault tool (`vault.mjs`), over 100 small tested modules (`dex-lib.mjs`), the Folio builders and template, `install.mjs` | Installed into `dex-vault/.dex/` at Stage 2 |
 | `engine/build/` | Module sources, tests and the tools that build `engine/` | Not used during a run |
-| `skills/` | The seven dex skills | Placed in `.claude/skills/` at Stage 4b, on your yes |
+| `skills/` | The nine dex skills | Placed in `.claude/skills/` at Stage 4b, on your yes |
 | `templates/` | The CLAUDE.md block and the promote-issue template | Installed at Stage 2; the CLAUDE.md block is placed at Stage 4b, on your yes |
 | `docs/` | Explainers for people | Not read during a run |
 

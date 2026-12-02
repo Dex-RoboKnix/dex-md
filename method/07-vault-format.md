@@ -26,6 +26,7 @@ dex-vault/
   04_claims/ledger.md      one claim per row
   05_actions/onboarding.md the setup list: items from older versions or other systems and the human's choice for each
   05_actions/actions.md    decisions waiting, proposed issues and action overrides
+  05_actions/issues/       instance issues: one <id>.md per issue (front matter id, status, blocked_by, order; one DEX838 line)
   05_actions/work/         skill outputs
   06_journal/answers/      answers to questions, verbatim
   06_journal/raw/          raw human input, verbatim
@@ -95,6 +96,7 @@ matter: <one line>
 slant: <slant name>
 stage: <the last stage finished: 2, 3, 4, 4b, 5, 6 or 6b> | built
 mode: vault | single-document
+scope: folder | full
 material: . | ../ | <path relative to this folder>
 home: local | github
 dex_version: <the dex.md version that built or last upgraded this vault>
@@ -110,6 +112,10 @@ flags: []
 ## Decisions waiting for the owner
 - D001 <decision>
 ```
+
+**Scope.** `folder` (the default): the agent reads and writes this folder and below; it can see dex.md instances further down, never above, and `material:` must not point above the folder that holds dex.md. `full`: only for the owner's main project; it may read across the machine, and its only write outside its own vault is the consultant issue file (rule 2). `audit` reports a missing or out-of-bounds scope.
+
+**An issue file** (`05_actions/issues/I001.md`): front matter `id`, `status` (proposed, open, doing, done, parked, dropped), `blocked_by` (`-` or `[I000, ...]`) and an optional `order`, then one DEX838 line such as `dex(dex-loop, @issue:I001)["Draft the letter"]` and a readable line. `vault.mjs issues` lists them and names the next one; `audit` reports a line that does not parse or a status it cannot read.
 
 `01_matter/slant.md`
 

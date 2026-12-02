@@ -30,6 +30,8 @@ node dex-vault/.dex/vault.mjs checkpoint --skill <name> --summary "<what was don
 ```
 Readable: recompute coverage per question (weak counts half; the bar is 90%), update the actions, add the RUNLOG row, append one dated story chapter (old chapters are never rewritten), rebuild the Folio and validate the vault.
 
+> **Find the matter first.** No `dex-vault/` in this folder: run `/dex` (dex.md section 2, step 0), then run every command from the matter's folder.
+
 ## Hard rules
 
 - `VERIFIED` is written only for a human decision, with their name and date.

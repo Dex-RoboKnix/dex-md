@@ -57,16 +57,16 @@ step('every git clone in dex.md uses a tag or a 40-hex ref, never a branch', () 
 });
 fs.mkdirSync(path.join(sandbox, 'dex-vault', '.dex'), { recursive: true });
 step('the pinned clone succeeds at that tag', () => { const r = git('clone', '--depth', '1', '--branch', m[1], remote, path.join('dex-vault', '.dex', 'dex-md')); return { pass: r.status === 0, detail: (r.stderr || r.stdout).trim() }; });
-const SKILLS = ['dex-grill', 'dex-spec', 'dex-implement', 'dex-review', 'dex-checkpoint', 'dex-loop', 'dex-sprint'];
+const SKILLS = ['dex', 'dex-grill', 'dex-wayfind', 'dex-spec', 'dex-implement', 'dex-review', 'dex-checkpoint', 'dex-loop', 'dex-sprint'];
 step('install says it installed 14 files', () => { const r = node([path.join('dex-vault', '.dex', 'dex-md', 'engine', 'install.mjs')]); return { pass: /Installed 14 files/.test(r.stdout), detail: r.stdout + r.stderr }; });
-step('installed tool files exist (vault, lib, builders, template, CLAUDE template, promote template, seven skills)', () => {
+step('installed tool files exist (vault, lib, builders, template, CLAUDE template, promote template, nine skills)', () => {
   const need = ['vault.mjs', 'dex-lib.mjs', 'build_folio.mjs', 'build_folio.py', 'dex-folio.template.html', 'dex-claude.md', 'promote-issue.md', ...SKILLS.map((s) => `skills/${s}.md`)];
   const missing = need.filter((f) => !fs.existsSync(path.join(sandbox, 'dex-vault', '.dex', f)));
   return { pass: missing.length === 0, detail: missing.join(', ') || `all ${need.length} present` };
 });
 step('skill files install with their frontmatter intact', () => {
   const bad = SKILLS.filter((s) => !new RegExp(`^---\\r?\\nname: ${s}\\r?\\n`).test(fs.readFileSync(path.join(sandbox, 'dex-vault', '.dex', 'skills', s + '.md'), 'utf8')));
-  return { pass: bad.length === 0, detail: bad.join(', ') || 'seven skills ok' };
+  return { pass: bad.length === 0, detail: bad.join(', ') || 'nine skills ok' };
 });
 
 // 3. the vault tool

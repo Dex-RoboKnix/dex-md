@@ -15,6 +15,8 @@ Start with one line, so the human knows where they are and how long it takes:
 ```
 Readable: name the vault, the skill and the issue, and roughly how many questions are coming. "park" saves the place with `node dex-vault/.dex/vault.mjs park`.
 
+> **Find the matter first.** No `dex-vault/` in this folder: run `/dex` (dex.md section 2, step 0), then run every command from the matter's folder.
+
 ## Hard rules
 
 1. The human's grill answers are the only source of decisions. A spec line that rests on your guess is marked `(reading)`.

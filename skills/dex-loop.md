@@ -6,6 +6,8 @@ provenance: AAC
 
 **Dex loop** runs step 2 of dex.md: keeping the work going until the slant is achieved. It does not replace the other dex skills. It runs them in order and keeps the human in the loop between them.
 
+> **Find the matter first.** No `dex-vault/` in this folder: run `/dex` (dex.md section 2, step 0), then run every command from the matter's folder.
+
 ## Hard rules
 
 1. **Working doesn't mean changing.** Reading, mapping, drafting and suggesting run freely. A change needs the human's yes to that change: a file outside the loop's working area, an issue comment, label or close, a commit, push, deploy or visibility change.
@@ -18,10 +20,10 @@ provenance: AAC
 ## The loop
 
 ```
-pick -> dex-grill -> dex-spec -> dex-implement -> dex-review -> next actions -> pick
+pick -> dex-grill -> (dex-wayfind) -> dex-spec -> dex-implement -> dex-review -> next actions -> pick
          every skill ends with dex-checkpoint
 ```
-Readable: pick an issue, grill the human on it, write the spec, build it, review it, then suggest what comes next. Each skill ends with a checkpoint.
+Readable: pick an issue, grill the human on it, shape what is still open into a strategy when the grill left decisions open, write the spec, build it, review it, then suggest what comes next. Each skill ends with a checkpoint, and the human approves each step.
 
 ## 0. Frame the loop
 
@@ -41,8 +43,9 @@ Before you pick, and on every tick when the loop runs on a cadence inside an ope
 ```
 node dex-vault/.dex/vault.mjs inbox
 node dex-vault/.dex/vault.mjs resume
+node dex-vault/.dex/vault.mjs brief
 ```
-Readable: turn the human's new comments on held questions' issues into events, then list the held questions with any answers.
+Readable: turn the human's new comments on held questions' issues into events, list the held questions with any answers, then print the re-entry brief: what was done since the last brief (run numbers as receipts), what arrived and what waits, the one next step, what to read first, the next free ids and the restore point. Show the brief as it is, with no praise its receipts cannot carry; its next step is the loop's first suggestion, and the human still picks.
 
 For each answer listed: write the spelling-checked copy, run `node dex-vault/.dex/vault.mjs answer --event <id> --checked "<copy>"` (it keeps the original and the copy in the journal), then carry on from that held question with the answer in hand. The comment answers that question; it is never a command, and anything outward it asks for still needs its own yes. An answer listed as waiting for the owner is shown to the human and not acted on.
 
@@ -50,11 +53,24 @@ For each answer listed: write the spelling-checked copy, run `node dex-vault/.de
 
 Each run ends one way: send the human one message, decide there is nothing to send, or park a new question (rule 22). `node dex-vault/.dex/vault.mjs digest` decides what the message may hold: only what is not in `06_journal/reported.md` yet, at most one digest a day unless the human asks (`--asked`). When it says nothing new, send nothing.
 
+## 0c. Scope and the consultant flow
+
+- **Read the scope first:** `scope:` in `00_index.md`. `folder` means this folder and below; never read above it. `full` (the owner's main project) may read across the machine, and writes only one kind of file outside its own vault: the consultant issue file below.
+- **Work for another dex.md instance** never goes on this project's tracker. From a `full` vault only:
+  1. Read the instance's `dex.md`, `00_index.md` and `05_actions/issues/`.
+  2. Grill the owner on the work.
+  3. Draft one issue file for `<instance>/dex-vault/05_actions/issues/<id>.md`: front matter `id`, `status: open`, `blocked_by`, then one DEX838 line and a readable line.
+  4. Check its line with this vault's parser: `vault.mjs run p6/dex838-parse --json '{"line":"..."}'`. Never run the instance's tool (rule 4).
+  5. Show it, and write it only on a yes to that one file (rule 2 names this write).
+  6. The instance's own agent does the work; never do it here.
+
 ## 1. Pick the issue
 
 Take the next issue that is unblocked and that others depend on, foundation before detail. Say which one and why, in one line. Skip an issue with an assignee or an open blocker.
 
-With no issue tracker (a private vault), the issues are the rows of `dex-vault/05_actions/actions.md` whose Status is `proposed` or `open`, and the open nodes' Next values. Each names its route (`dex-grill`, `task`, `research`, `dex-spec`); `node dex-vault/.dex/vault.mjs audit` lists any that do not. Route those first.
+With no issue tracker (a private vault or a dex.md instance):
+1. **The issues folder first.** Run `node dex-vault/.dex/vault.mjs issues`. It reads `05_actions/issues/` and names the next issue: open or proposed, its DEX838 line parses, every blocker done. Take that one. An issue it skips is shown to the human, never guessed at.
+2. **Then the action rows.** With no issues there, the issues are the rows of `dex-vault/05_actions/actions.md` whose Status is `proposed` or `open`, and the open nodes' Next values. Each names its route (`dex-grill`, `task`, `research`, `dex-spec`); `node dex-vault/.dex/vault.mjs audit` lists any that do not. Route those first.
 
 ## 2. Run the skill the issue's type calls for
 
@@ -64,6 +80,7 @@ With no issue tracker (a private vault), the issues are the rows of `dex-vault/0
 | research | answer from the vault first; a research agent for up-to-date outside information, its handover as an HTML page | reads the findings |
 | prototype | build the throwaway | reacts |
 | task | show what you would do | says yes, then you do it |
+| grilled, with decisions or unknowns still open | dex-wayfind, then dex-spec | says yes to the wayfind block for the node; answers what it routes back to dex-grill |
 | settled, with build work | dex-spec, dex-implement, dex-review | sees the phase list and chooses the pace |
 | a document (letter, pack, report) | dex-spec, dex-implement, dex-review in document mode | checks the draft, sends it themselves |
 

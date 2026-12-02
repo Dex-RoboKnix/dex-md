@@ -37,6 +37,14 @@ The defaults:
 
 **Routes.** Every open node and every action names one route: `dex-grill` (only the human can answer), `task` (the agent shows what it would do, then does it on a yes), `research` (a research agent, handover as an HTML page) or `dex-spec` (something to build). These are the issue types dex-loop runs, so the loop picks its next batch straight from the nodes and `05_actions/actions.md` (section 5).
 
+**Wayfind, between grill and spec.** When a grill leaves decisions or unknowns open, `dex-wayfind` writes one block for the node: the destination, the open decisions each with its route, the fog (known but not yet specified) and what is out of scope, every item tagged. `vault.mjs wayfind --check` checks it; it is applied to the node on the human's yes, then `dex-spec` takes the destination and the out-of-scope as its goal and limits.
+
+**A session starts** with `inbox`, `resume` and `brief`. Started in the wrong folder, or in another harness, `/dex` (or its one sentence) finds the matter first (dex.md section 2, step 0).
+
+**No tracker.** A private vault or a dex.md instance keeps its issues in `05_actions/issues/`; dex-loop runs `vault.mjs issues` and takes the issue it names, then falls back to the rows of `05_actions/actions.md`.
+
+**The consultant flow** (a `scope: full` vault only). Read the instance (its dex.md, `00_index.md` and issues), grill the owner, draft one issue file, check its DEX838 line with this vault's parser, show it, and write it into the instance's `dex-vault/05_actions/issues/` on a yes to that file. The instance's own agent does the work; the consultant never does, and never runs the instance's tool.
+
 **Limits (rule 20).** One vault agent does the work. A task gets **2 attempts**; after the second failed review round the human decides: park it, change the spec, or try a stronger model. A retry must carry a new change, otherwise it is refused and not counted. **Research agents** are the only subagents: started when an answer needs up-to-date information that is not in memory or the vault (a web search, scraping a site). Each one hands over in flight; the vault agent turns that text into an HTML page for the human and checks every claim in it before using it.
 
 **Every finding is checked before it is acted on.** Reviewers (people or models) are advisory. A claim in a review is verified against the text before anything changes.

@@ -22,6 +22,8 @@ Readable: name the vault, the skill and the issue, and roughly how many question
 
 Record the choice in `RUNLOG.md`.
 
+> **Find the matter first.** No `dex-vault/` in this folder: run `/dex` (dex.md section 2, step 0), then run every command from the matter's folder.
+
 ## Hard rules
 
 1. Build only against a spec. A FINAL spec is read-only during the build: if you disagree with it, write `spec-dispute.md`, build to the spec as written, and raise the dispute with the human.

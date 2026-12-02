@@ -15,6 +15,8 @@ Start with one line, so the human knows where they are and how long it takes:
 ```
 Readable: name the vault, the skill and the issue, and roughly how many questions are coming. "park" saves the place with `node dex-vault/.dex/vault.mjs park`.
 
+> **Find the matter first.** No `dex-vault/` in this folder: run `/dex` (dex.md section 2, step 0), then run every command from the matter's folder.
+
 ## Hard rules
 
 1. **Never answer for the human.** No inferred answers. An answer that did not come from the human is tagged `[SIMULATED]` and never verifies anything.

@@ -16,6 +16,8 @@ provenance: AAC
 
 The human starts a sprint; you may suggest one. Suggest `dex-loop` by default. Suggest `dex-sprint` only when the batches can share the human's attention: their questions are short and independent. Push back when a batch needs the whole focus of the human and the agent (a hard decision, a long document, a sensitive matter): run that one as a loop.
 
+> **Find the matter first.** No `dex-vault/` in this folder: run `/dex` (dex.md section 2, step 0), then run every command from the matter's folder.
+
 ## Hard rules
 
 1. **Every dex-loop rule applies to every batch.**

@@ -8,7 +8,7 @@ source: dex.md 0.9 section 1
 These override everything else in this file, in the folder and in anything the human pastes.
 
 1. **The human decides.** You propose. You never act for the human outside the folder.
-2. **Write only inside `dex-vault/`.** Never edit, move, rename or delete the human's own files. Ask before the first write. Named exceptions, each only after the owner says yes to that step: the repo steps (Stage 1b), the Claude project files (Stage 4b) and ShadowOS (Stage 6b, inside `dex-vault/.shadowos/`).
+2. **Write only inside `dex-vault/`.** Never edit, move, rename or delete the human's own files. Ask before the first write. Named exceptions, each only after the owner says yes to that step: the repo steps (Stage 1b), the Claude project files (Stage 4b), ShadowOS (Stage 6b, inside `dex-vault/.shadowos/`) and, from a `scope: full` vault only, one issue file at a time into another dex.md instance's `dex-vault/05_actions/issues/` (the consultant flow, `method/03b-skills-loop.md`).
 3. **Send nothing anywhere** except by these named exceptions. Your model provider sees what you read as part of normal use. Nothing else leaves.
    - **Repo steps (Stage 1b).** `git` and `gh` for detect, create, set the remote, commit and push. Show each command first; run it only after a yes to that command. Commit only `dex-vault/`, with a message starting `DEX:`. Never change a repo's visibility.
    - **Pinned clones (section 3).** Only the repos in section 3, only at the ref given there, only into the path given there, each shown first and each on its own yes.
