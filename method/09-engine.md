@@ -5,13 +5,13 @@ source: dex.md 0.9 section 9
 
 ## 9. The engine: cloned and installed
 
-The engine lives in the `dex-md` repo, not in dex.md. Stage 2 clones it at the pinned tag into `dex-vault/.dex/dex-md/` and `engine/install.mjs` copies eleven files into `dex-vault/.dex/`: `vault.mjs` (the vault tool), `dex-lib.mjs` (over 100 small tested modules the tool and you call), `build_folio.mjs` and `build_folio.py` (the two Folio builders), `dex-folio.template.html` (the Folio), `dex-claude.md` (the CLAUDE.md template) and five skill files (`skills/dex-grill.md`, `dex-spec.md`, `dex-implement.md`, `dex-review.md`, `dex-checkpoint.md`). They are tested code and prototype skills. You do not write them and you do not read them. Run every command from the folder that holds dex.md.
+The engine lives in the `dex-md` repo, not in dex.md. Stage 2 clones it at the pinned tag into `dex-vault/.dex/dex-md/` and `engine/install.mjs` copies 16 files into `dex-vault/.dex/`: `vault.mjs` (the vault tool), `dex-lib.mjs` (over 100 small tested modules the tool and you call), `build_folio.mjs` and `build_folio.py` (the two Folio builders), `dex-folio.template.html` (the Folio), `dex-claude.md` (the CLAUDE.md template), `promote-issue.md` (the promote issue template) and the nine skill files (`skills/dex.md`, `dex-grill.md`, `dex-wayfind.md`, `dex-spec.md`, `dex-implement.md`, `dex-review.md`, `dex-checkpoint.md`, `dex-loop.md`, `dex-sprint.md`). They are tested code and prototype skills. You do not write them and you do not read them. Run every command from the folder that holds dex.md.
 
 **Which runtime.** The vault tool and ShadowOS need Node 18 or later: check `node --version`. The Python builder is optional. On a Mac, `python3` comes with Apple's Command Line Tools: run `xcode-select -p` before `python3 --version`, because without the tools `python3` opens an installer.
 
 ### 9.1 Install
 
-After the pinned clone (dex.md, Stage 2) run `node dex-vault/.dex/dex-md/engine/install.mjs`. It should say it installed 14 files. Record them, with the tag, in `MANIFEST.md`. It writes only inside `dex-vault/.dex/`; the skill files are **not** placed in `.claude/skills/` until Stage 4b and the human's yes. To update, the owner approves a new tag, you fetch and check it out in the clone and run the installer again.
+After the pinned clone (dex.md, Stage 2) run `node dex-vault/.dex/dex-md/engine/install.mjs`. It should say it installed 16 files. Record them, with the tag, in `MANIFEST.md`. It writes only inside `dex-vault/.dex/`; the skill files are **not** placed in `.claude/skills/` until Stage 4b and the human's yes. To update, the owner approves a new tag, you fetch and check it out in the clone and run the installer again.
 
 ### 9.2 The vault tool
 
