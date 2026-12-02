@@ -4,6 +4,11 @@ provenance: AAC
 
 # Changelog
 
+## Unreleased (0.13.0 candidate)
+
+- **The re-entry brief (#115 phase 5).** `vault.mjs brief`, run after `inbox` and `resume`, opens a session by backing the human. It lists what was done since the last brief, each item with its run number as a receipt, then what arrived and what waits (oldest first), and the one next step. The next step is a late answer first, then a reminder that came due, then the oldest held question, then the loop or an owner-update. It also gives the nodes touched since the last brief to read first, the next free journal and claim ids (from the highest in use, not the count), and the restore point (changes not committed and the last commit; a commit always needs a yes). It records one `brief` row in `06_journal/reported.md`, so the next brief starts where this one ended; `--dry-run` records nothing. There is no praise the receipts cannot carry. New module `p6/brief`. It comes from the first live user run, where the owner usually comes back reactively and asked that part of the job be building real self-belief from the work delivered. The skill text that calls the brief lands in a `dex-loop-test` skill first. The brief reads journal entries from every `06_journal/` folder (`raw/`, `answers/` and any other), so the next free journal id is never one already used; found on its first live run in the DexRoboKnix vault.
+- **A folder that will not load dex.md is flagged (#117).** `audit` reports an `entry` finding when there is no `CLAUDE.md` beside dex.md, or when the one there has no `dex:managed` block. Without it, a session started in that folder never reads dex.md. The fix is Stage 4b, placed as a diff on a yes.
+
 ## 0.12.0 (2026-11-18)
 
 - **Version.** dex.md, `package.json` and the vault tool report 0.12.0. dex.md pins dex-md `v0.12.0` and dexspine-core `444c024e`, where the DEX838 parser is now published. In the vault: the 0.12.0 row of the upgrade table.

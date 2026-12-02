@@ -500,6 +500,11 @@
     "input": "{ entries: [ { agent_name, timestamp, theme, file_path, commit_hash } ], now: ISO8601 }"
   },
   {
+    "name": "p6/brief",
+    "node": "L1.hu",
+    "input": "{ now: ISO8601, since?: { run: number, journal: \"J123\" } | null, runs: [{ n, date, summary }], journal: [{ id: \"J123\", date, nodes: [] }], events: [{ kind: \"answer\"|\"timer\", text }], held: [{ text, parked }], claims?: { ids: [\"C001\"] }, git?: { uncommitted: number, lastCommit: ISO8601|null } | null }"
+  },
+  {
     "name": "p6/dex838-parse",
     "node": "L4.E02",
     "input": "{ line: string, strict?: boolean }"

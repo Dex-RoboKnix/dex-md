@@ -74,6 +74,7 @@ test('audit reports every kind of finding the first user test had, on a syntheti
 test('a fresh vault on this version has no findings, and --strict passes it', () => {
   const s = sandbox();
   s.write('00_index.md', `---\ntype: dex-index\ntitle: Sample matter\ndex_version: ${VERSION}\n---\n# Sample matter\n`);
+  fs.writeFileSync(path.join(s.root, 'CLAUDE.md'), '<!-- dex:managed:start -->\n# CLAUDE.md\n<!-- dex:managed:end -->\n'); // Stage 4b placed it
   const r = s.audit();
   assert.deepEqual(r.findings, [], JSON.stringify(r.findings.slice(0, 3)));
   assert.equal(s.run('audit', '--strict').status, 0);
@@ -169,4 +170,15 @@ test('checkpoint says when nodes were edited but no state moved, and when one di
   const r2 = s.run('checkpoint', '--skill', 'dex-grill', '--summary', 'one covered');
   assert.match(r2.stdout, /1 node\(s\) edited since the last checkpoint, 1 changed state\./);
   assert.doesNotMatch(r2.stdout, /Coverage only moves/);
+});
+
+test('#117: audit flags a folder with no CLAUDE.md beside dex.md, or one without the managed block, and stops when it is there', () => {
+  const s = sandbox();
+  const claude = path.join(s.root, 'CLAUDE.md');
+  const msg = (r) => r.findings.filter((f) => f.where === '../CLAUDE.md').map((f) => f.text).join(' | ');
+  assert.match(msg(s.audit()), /no CLAUDE\.md beside dex\.md/);
+  fs.writeFileSync(claude, '# My notes\n');
+  assert.match(msg(s.audit()), /has no dex:managed block/);
+  fs.writeFileSync(claude, '<!-- dex:managed:start -->\n# CLAUDE.md\n<!-- dex:managed:end -->\n');
+  assert.equal(msg(s.audit()), '');
 });

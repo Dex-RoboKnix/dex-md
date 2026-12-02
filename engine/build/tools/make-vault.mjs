@@ -50,6 +50,9 @@ swap('// Paths come from this file\'s location', [
   '//        follow-ups and schedules in 07_inbox/timers/; inbox turns each due timer into an event.',
   '//   node dex-vault/.dex/vault.mjs digest [--channel <name>] [--asked] [--dry-run]',
   '//        the one message a run may send: only what is not in 06_journal/reported.md yet, at most one a day unless asked.',
+  '//   node dex-vault/.dex/vault.mjs brief [--dry-run] [--now <ISO>]',
+  '//        the re-entry brief, after inbox and resume: done since the last brief (run numbers as receipts), arrived, waiting,',
+  '//        the one next step, nodes to read first, next free ids, restore point. Records one brief row in 06_journal/reported.md.',
   '//',
   '// Paths come from this file\'s location',
 ].join('\n'), false);
@@ -57,8 +60,8 @@ swap('// Paths come from this file\'s location', [
 const mainAt = v.indexOf('// ---- main');
 if (mainAt < 0) throw new Error('main section not found');
 v = v.slice(0, mainAt) + add + '\n' + v.slice(mainAt);
-swap('const commands = { scaffold, place, adapt, fold, check, migrate };', 'const commands = { scaffold, place, adapt, fold, check, migrate, modules: modulesCmd, run: runCmd, classify: classifyCmd, checkpoint: checkpointCmd, park: parkCmd, resume: resumeCmd, inbox: inboxCmd, answer: answerCmd, timer: timerCmd, digest: digestCmd, audit: auditCmd };', false);
-swap("<scaffold|place|adapt|fold|check|migrate>", "<scaffold|place|adapt|fold|check|audit|migrate|modules|run|classify|checkpoint|park|resume|inbox|answer|timer|digest>", false);
+swap('const commands = { scaffold, place, adapt, fold, check, migrate };', 'const commands = { scaffold, place, adapt, fold, check, migrate, modules: modulesCmd, run: runCmd, classify: classifyCmd, checkpoint: checkpointCmd, park: parkCmd, resume: resumeCmd, inbox: inboxCmd, answer: answerCmd, timer: timerCmd, digest: digestCmd, brief: briefCmd, audit: auditCmd };', false);
+swap("<scaffold|place|adapt|fold|check|migrate>", "<scaffold|place|adapt|fold|check|audit|migrate|modules|run|classify|checkpoint|park|resume|inbox|answer|timer|digest|brief>", false);
 swap('commands[cmd](a);', 'Promise.resolve(commands[cmd](a)).catch((e) => die(`Error: ${e.message}`));', false);
 fs.writeFileSync(path.join(ROOT, 'src/vault.mjs'), v);
 console.log('wrote src/vault.mjs', v.split('\n').length, 'lines; remaining "mof" mentions:', (v.match(/\bmof\b/gi) || []).length);

@@ -553,6 +553,71 @@ async function digestCmd(a) {
   console.log(`\nDigest: ${r.rows.length - 1} item(s) recorded in 06_journal/reported.md. Send this as one message now.`);
 }
 
+// ---- brief: the re-entry brief (#115 phase 5) -----------------------------------------------------------
+// Run after inbox and resume, before anything else: what was done since the last brief (with run numbers as receipts),
+// what arrived, what waits, the one next step, the nodes to read first, the next free ids and the restore point.
+// Read-only apart from one row in 06_journal/reported.md (kind brief), so the next brief starts where this one ended.
+function readJournalIndex() {
+  // Every journal entry counts, wherever it was written (raw/, answers/, ...): an id
+  // missed here would be handed out again as the next free id.
+  const root = path.join(VAULT, '06_journal');
+  if (!fs.existsSync(root)) return [];
+  const files = [];
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith('.md')) files.push(p); } };
+  walk(root);
+  const out = [];
+  for (const f of files.sort()) {
+    const { fields } = parseFront(fs.readFileSync(f, 'utf8'));
+    if (!/^J\d+$/.test(String(fields.id || ''))) continue;
+    const nodesField = String(fields.nodes || '').replace(/^\[|\]$/g, '');
+    out.push({ id: String(fields.id), date: String(fields.date || ''), nodes: nodesField.split(',').map((s) => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean) });
+  }
+  return out;
+}
+function readGitState() {
+  const st = spawnSync('git', ['-C', VAULT, 'status', '--porcelain', '--', '.'], { encoding: 'utf8' });
+  if (st.status !== 0) return null;
+  const lg = spawnSync('git', ['-C', VAULT, 'log', '-1', '--format=%cI', '--', '.'], { encoding: 'utf8' });
+  return { uncommitted: st.stdout.split('\n').filter(Boolean).length, lastCommit: lg.status === 0 && lg.stdout.trim() ? lg.stdout.trim() : null };
+}
+async function briefCmd(a) {
+  const L = await lib();
+  const now = typeof a.now === 'string' ? a.now : new Date().toISOString();
+  const reported = readReported();
+  const last = reported.filter((r) => r.kind === 'brief').pop();
+  const m = last ? /run (\d+)(?:, (J\d+))?/.exec(last.what || '') : null;
+  const since = m ? { run: Number(m[1]), journal: m[2] || '' } : null;
+  const runs = [];
+  const runlog = path.join(VAULT, 'RUNLOG.md');
+  if (fs.existsSync(runlog)) for (const l of fs.readFileSync(runlog, 'utf8').split(/\r?\n/)) {
+    const x = /^\|\s*(\d+)\s*\|\s*(\d{4}-\d{2}-\d{2})\s*\|[^|]*\|[^|]*\|\s*(.*?)\s*\|\s*$/.exec(l);
+    if (x) runs.push({ n: Number(x[1]), date: x[2], summary: x[3].replace(/\\\|/g, '/').replace(/; coverage [\d.]+%$/, '') });
+  }
+  const events = [];
+  for (const e of pendingEvents(L)) {
+    if (!e.parsed) continue;
+    if (e.source === 'timer') events.push({ kind: 'timer', text: `${e.skill}${e.issue ? ` #${e.issue}` : ''}: ${e.parsed.subject}` });
+    else events.push({ kind: 'answer', text: `${e.author} answered on #${e.issue}: ${e.parsed.subject}` });
+  }
+  const held = [];
+  for (const f of (fs.existsSync(HELD) ? fs.readdirSync(HELD).filter((x) => x.endsWith('.md')).sort() : [])) {
+    const h = readHeld(path.join(HELD, f));
+    if (!h || (h.status || 'held') !== 'held') continue;
+    const r = L.run(DEX838, { line: h.wire });
+    held.push({ text: `${h.skill}${h.issue ? ` #${h.issue}` : ''}: ${r.ok ? r.parsed.subject : h.question || f}`, parked: h.parked });
+  }
+  const ledger = path.join(VAULT, '04_claims', 'ledger.md');
+  const ids = fs.existsSync(ledger) ? [...fs.readFileSync(ledger, 'utf8').matchAll(/^\|\s*(C\d+)\s*\|/gm)].map((x) => x[1]) : [];
+  const r = L.run('p6/brief', { now, since, runs, journal: readJournalIndex(), events, held, claims: { ids }, git: readGitState() });
+  if (!r.ok) die(`The brief cannot be built: ${r.error}`);
+  console.log(r.text);
+  if (a['dry-run']) { console.log('\nBrief: dry run; nothing recorded.'); return; }
+  fs.mkdirSync(path.dirname(REPORTED), { recursive: true });
+  if (!fs.existsSync(REPORTED)) fs.writeFileSync(REPORTED, '---\ntype: reported\nprovenance: AAC\n---\n# Reported to the owner\n\nOne line per item told to the owner, so nothing is told twice. `vault.mjs digest` reads and writes it.\n\n| Date | Time | Channel | Kind | Key | What |\n|---|---|---|---|---|---|\n');
+  const x = r.row;
+  fs.appendFileSync(REPORTED, `| ${x.date} | ${x.time} | ${x.channel} | ${x.kind} | ${x.key} | ${x.what} |\n`);
+}
+
 // ---- scaffold backfill: sections a newer version added to the node template ----------------------
 // An existing node keeps every line it has. Only a missing "## Needs" or "## Wants" section is added, before the agent reading.
 function backfillSections(file) {
@@ -585,6 +650,10 @@ function auditFindings() {
   }
   const handoff = path.join(VAULT, 'HANDOFF.md');
   if (fs.existsSync(handoff) && /(^|[^-\w])mof\//m.test(readText(handoff))) add('entry', 'HANDOFF.md', 'still points at mof/: rewrite it from the template with dex-vault/ paths');
+  // #117: a session that starts in this folder only follows dex.md if CLAUDE.md here carries the managed block (Stage 4b).
+  const rootClaude = path.join(path.dirname(VAULT), 'CLAUDE.md');
+  if (!fs.existsSync(rootClaude)) add('entry', '../CLAUDE.md', 'no CLAUDE.md beside dex.md: a session started here will not read dex.md. Place it from .dex/dex-claude.md (Stage 4b), on a yes');
+  else if (!/dex:managed:start/.test(readText(rootClaude))) add('entry', '../CLAUDE.md', 'CLAUDE.md beside dex.md has no dex:managed block: propose the block from .dex/dex-claude.md as a diff (Stage 4b)');
   // 2. nodes: route, action, sections, size; answers grouped by layer and phase for the fit check
   const groups = {};
   let verifiedNodes = 0, total = 0;
