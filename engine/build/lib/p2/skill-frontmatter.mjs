@@ -23,9 +23,9 @@ export function run(input) {
 
   trace.steps.push('parse_frontmatter: extracting YAML frontmatter');
 
-  // Extract YAML frontmatter (between --- markers)
+  // Extract YAML frontmatter (between --- markers). A CRLF file (Windows) is read the same as LF.
   const frontmatterPattern = /^---\n([\s\S]*?)\n---/;
-  const match = content.match(frontmatterPattern);
+  const match = content.replace(/\r\n/g, '\n').match(frontmatterPattern);
 
   if (!match) {
     trace.steps.push('parse_frontmatter: no YAML frontmatter found');
@@ -36,8 +36,8 @@ export function run(input) {
   trace.steps.push('parse_frontmatter: frontmatter extracted');
 
   // Parse YAML-like key: value pairs
-  // note: simplified YAML parser for name, description, version, author fields
-  const requiredFields = ['name', 'description', 'version', 'author'];
+  // note: simplified YAML parser. Claude Code needs only name and description; version and author are read when present (M1 #120).
+  const requiredFields = ['name', 'description'];
   const frontmatter = {};
   const missingFields = [];
 

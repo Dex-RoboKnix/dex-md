@@ -42,6 +42,9 @@
 //   node dex-vault/.dex/vault.mjs brief [--dry-run] [--now <ISO>]
 //        the re-entry brief, after inbox and resume: done since the last brief (run numbers as receipts), arrived, waiting,
 //        the one next step, nodes to read first, next free ids, restore point. Records one brief row in 06_journal/reported.md.
+//   node dex-vault/.dex/vault.mjs issues [--json]
+//        the instance issues folder, 05_actions/issues/: each issue with its status and DEX838 line checked, what is blocked,
+//        and the next issue a loop can work. Read-only. With no issues there, dex-loop reads 05_actions/actions.md.
 //
 // Paths come from this file's location (dex-vault/.dex/), so it works from any folder. The node folders are the vault;
 // the flat layer files are generated from them. Never edit a flat layer file by hand.
@@ -595,7 +598,7 @@ async function checkpointCmd(a) {
   console.log('Not done here, on purpose: node changes (they need the human yes), the journal (write it verbatim with place or the journal notes), and the Folio. Rebuild the Folio next, then the vault check below runs.');
 
   // 5. the meaning check (never fails a checkpoint), then the shape check last: it exits 1 on a problem
-  printAudit(auditFindings(), { brief: true });
+  printAudit(auditFindings(L), { brief: true });
   check();
 }
 // Hold a question so a later session, on any machine, can come back to it (rule 22, dex-loop 4b).
@@ -1129,15 +1132,48 @@ const STATUSES = ['proposed', 'open', 'doing', 'done', 'parked', 'dropped'];
 const GENERIC = /^(strengthen( this node)?|tbd|todo|to do|fill (this|it) in|review|check|more detail|-+)\s*\.?$/i;
 const clip = (s, n = 60) => { const t = String(s).replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 const readText = (p) => fs.readFileSync(p, 'utf8');
-function auditFindings() {
+const SCOPES = ['full', 'folder'];
+// The instance issues folder (M1 #120): 05_actions/issues/<id>.md, front matter (status, blocked_by, order) and one
+// DEX838 line in the body. With the library loaded, each line is parsed; without it, lineOk is left undefined.
+function readIssues(L) {
+  const dir = path.join(VAULT, '05_actions', 'issues');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.md') && !/^readme\.md$/i.test(f)).sort().map((file) => {
+    const { fields, body } = parseFront(readText(path.join(dir, file)));
+    const wire = (body.split(/\r?\n/).find((l) => /^dex\(/.test(l.trim())) || '').trim();
+    const r = wire && L ? L.run(DEX838, { line: wire }) : null;
+    const order = fields.order !== undefined && fields.order !== '' ? Number(fields.order) : undefined;
+    return {
+      file, id: String(fields.id || file.replace(/\.md$/, '')), status: String(fields.status || ''), blocked_by: fields.blocked_by, order, wire,
+      lineOk: !wire ? false : r ? r.ok : undefined, error: !wire ? 'no DEX838 line' : r && !r.ok ? r.error : '', subject: r && r.ok ? r.parsed.subject : '',
+    };
+  });
+}
+function auditFindings(L) {
   const out = [];
   const add = (kind, where, text) => out.push({ kind, where, text });
   // 1. entry points: the files an agent reads first must match this version
   const idx = path.join(VAULT, '00_index.md');
   if (fs.existsSync(idx)) {
-    const v = parseFront(readText(idx)).fields.dex_version;
+    const fields = parseFront(readText(idx)).fields;
+    const v = fields.dex_version;
     if (!v) add('entry', '00_index.md', `no dex_version (this tool is ${DEX_VERSION})`);
     else if (v !== DEX_VERSION) add('entry', '00_index.md', `dex_version is ${v}; this tool is ${DEX_VERSION}: run the upgrade (02b section 0)`);
+    // M1 #120: the scope line says how far the agent may reach: full (the owner's main project) or folder (this folder and below)
+    const sc = String(fields.scope || '').trim();
+    if (!sc) add('scope', '00_index.md', 'no scope line: add "scope: folder" to the header (or "scope: full" for the owner\'s main project), on a yes');
+    else if (!SCOPES.includes(sc)) add('scope', '00_index.md', `scope is "${clip(sc, 20)}": it must be full or folder`);
+    else if (sc === 'folder' && fields.material) {
+      const rel = path.relative(path.dirname(VAULT), path.resolve(VAULT, fields.material));
+      if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) add('scope', '00_index.md', `scope is folder, but material (${clip(fields.material, 30)}) points above the folder that holds dex.md`);
+    }
+  }
+  // M1 #120: every instance issue needs a DEX838 line that parses and a status a loop can read
+  for (const it of readIssues(L)) {
+    const where = `05_actions/issues/${it.file}`;
+    if (it.lineOk === false) add('issue', where, it.wire ? `its DEX838 line does not parse (${clip(it.error, 60)})` : 'no DEX838 line: add one, such as dex(dex-loop, @issue:<id>)["<what it is>"]');
+    const first = it.status.toLowerCase().split(/[\s:;,(]/)[0];
+    if (!STATUSES.includes(first)) add('issue', where, `status "${clip(it.status || '(none)', 30)}" does not start with ${STATUSES.join(', ')}`);
   }
   const handoff = path.join(VAULT, 'HANDOFF.md');
   if (fs.existsSync(handoff) && /(^|[^-\w])mof\//m.test(readText(handoff))) add('entry', 'HANDOFF.md', 'still points at mof/: rewrite it from the template with dex-vault/ paths');
@@ -1219,7 +1255,7 @@ function auditFindings() {
   out.info = `${verifiedNodes} of ${total} nodes and ${verifiedClaims} of ${claims} claims verified by a human.`;
   return out;
 }
-const AUDIT_KINDS = { entry: 'entry points out of date', older: 'older system still in use', route: 'no route or an unknown one', generic: 'generic action', 'no-action': 'open node with no action', sections: 'node sections missing', fit: 'node does not fit its question', ladder: 'why-ladder not run', status: 'action status a loop cannot read' };
+const AUDIT_KINDS = { entry: 'entry points out of date', scope: 'scope line missing or out of bounds', issue: 'instance issue a loop cannot read',older: 'older system still in use', route: 'no route or an unknown one', generic: 'generic action', 'no-action': 'open node with no action', sections: 'node sections missing', fit: 'node does not fit its question', ladder: 'why-ladder not run', status: 'action status a loop cannot read' };
 function printAudit(findings, { brief = false, all = false } = {}) {
   const kinds = Object.keys(AUDIT_KINDS).filter((k) => findings.some((f) => f.kind === k));
   console.log(`Audit (meaning; check tests the shape): ${findings.length ? `${findings.length} finding(s) of ${kinds.length} kind(s).` : 'no findings.'}`);
@@ -1245,22 +1281,40 @@ function auditOutput(file) {
   if (tags.size < 4) miss.push(`no count by tag ("Tags: DOCUMENT n, CITED n, MODEL n, UNSURE n"; found ${tags.size} of 4)`);
   return miss;
 }
-function auditCmd(a) {
+async function auditCmd(a) {
   if (typeof a.output === 'string') {
     const miss = auditOutput(path.resolve(a.output));
     console.log(miss.length ? `Draft ${a.output}: ${miss.length} gap(s) in its header or trace list.\n${miss.map((m) => `  ${m}`).join('\n')}` : `Draft ${a.output}: audience and trace list complete.`);
     if (miss.length && a.strict) process.exitCode = 1;
     return;
   }
-  const findings = auditFindings();
+  const findings = auditFindings(await lib());
   if (a.json) console.log(JSON.stringify({ version: DEX_VERSION, findings, info: findings.info }, null, 2));
   else printAudit(findings, { all: !!a.all });
   if (findings.length && a.strict) process.exitCode = 1;
+}
+// ---- issues: the instance issues folder (M1 #120) --------------------------------------------------------
+// Lists 05_actions/issues/, each line checked, and names the next issue a loop can work: open or proposed, its line
+// parses, every blocker done. Read-only. With no issues there, dex-loop reads the rows of 05_actions/actions.md.
+async function issuesCmd(a) {
+  const L = await lib();
+  const list = readIssues(L);
+  if (!list.length) { console.log('No issues in 05_actions/issues/. Without a tracker, dex-loop reads the rows of 05_actions/actions.md.'); return; }
+  const pick = L.run('p6/issue-pick', { issues: list.map(({ id, status, blocked_by, order, lineOk }) => ({ id, status, blocked_by, order, lineOk })) });
+  if (!pick.ok) die(`issues: ${pick.error}`);
+  if (a.json) {
+    console.log(JSON.stringify({ issues: list.map(({ file, id, status, lineOk, error, subject }) => ({ file, id, status, lineOk, error, subject })), next: pick.next, blocked: pick.blocked, skipped: pick.skipped }, null, 2));
+    return;
+  }
+  for (const it of list) console.log(`${it.id}  ${it.status || '(no status)'}  ${it.lineOk ? clip(it.subject, 70) : `line does not parse: ${clip(it.error, 60)}`}`);
+  for (const b of pick.blocked) console.log(`Blocked: ${b.id} waits for ${b.by.join(', ')}.`);
+  for (const s of pick.skipped) console.log(`Skipped: ${s.id}: ${s.why}.`);
+  console.log(pick.next ? `Next: ${pick.next}.` : 'Next: none (no open issue, or every open issue is blocked).');
 }
 
 // ---- main -------------------------------------------------------------------------
 const a = args(process.argv.slice(2));
 const cmd = a._[0];
-const commands = { scaffold, place, adapt, fold, check, migrate, modules: modulesCmd, run: runCmd, classify: classifyCmd, checkpoint: checkpointCmd, park: parkCmd, resume: resumeCmd, inbox: inboxCmd, answer: answerCmd, timer: timerCmd, digest: digestCmd, brief: briefCmd, audit: auditCmd };
-if (!commands[cmd]) die('Usage: node dex-vault/.dex/vault.mjs <scaffold|place|adapt|fold|check|audit|migrate|modules|run|classify|checkpoint|park|resume|inbox|answer|timer|digest|brief> ...');
+const commands = { scaffold, place, adapt, fold, check, migrate, modules: modulesCmd, run: runCmd, classify: classifyCmd, checkpoint: checkpointCmd, park: parkCmd, resume: resumeCmd, inbox: inboxCmd, answer: answerCmd, timer: timerCmd, digest: digestCmd, brief: briefCmd, issues: issuesCmd, audit: auditCmd };
+if (!commands[cmd]) die('Usage: node dex-vault/.dex/vault.mjs <scaffold|place|adapt|fold|check|audit|migrate|modules|run|classify|checkpoint|park|resume|inbox|answer|timer|digest|brief|issues> ...');
 Promise.resolve(commands[cmd](a)).catch((e) => die(`Error: ${e.message}`));

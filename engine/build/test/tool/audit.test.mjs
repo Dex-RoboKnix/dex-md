@@ -73,11 +73,41 @@ test('audit reports every kind of finding the first user test had, on a syntheti
 
 test('a fresh vault on this version has no findings, and --strict passes it', () => {
   const s = sandbox();
-  s.write('00_index.md', `---\ntype: dex-index\ntitle: Sample matter\ndex_version: ${VERSION}\n---\n# Sample matter\n`);
+  s.write('00_index.md', `---\ntype: dex-index\ntitle: Sample matter\nscope: folder\nmaterial: ../\ndex_version: ${VERSION}\n---\n# Sample matter\n`);
   fs.writeFileSync(path.join(s.root, 'CLAUDE.md'), '<!-- dex:managed:start -->\n# CLAUDE.md\n<!-- dex:managed:end -->\n'); // Stage 4b placed it
   const r = s.audit();
   assert.deepEqual(r.findings, [], JSON.stringify(r.findings.slice(0, 3)));
   assert.equal(s.run('audit', '--strict').status, 0);
+});
+
+test('M1 #120: audit flags a missing or unknown scope line, and a folder vault whose material points above dex.md', () => {
+  const s = sandbox();
+  const index = (extra) => s.write('00_index.md', `---\ntype: dex-index\ntitle: Sample matter\n${extra}dex_version: ${VERSION}\n---\n# Sample matter\n`);
+  const scope = () => s.audit().findings.filter((f) => f.kind === 'scope').map((f) => f.text).join(' | ');
+  index('');
+  assert.match(scope(), /no scope line/);
+  index('scope: everywhere\n');
+  assert.match(scope(), /must be full or folder/);
+  index('scope: folder\nmaterial: ../../\n');
+  assert.match(scope(), /points above the folder that holds dex\.md/);
+  index('scope: folder\nmaterial: ../\n');
+  assert.equal(scope(), '', 'the folder that holds dex.md is inside the scope');
+  index('scope: full\nmaterial: ../../\n');
+  assert.equal(scope(), '', 'full may read above');
+});
+
+test('M1 #120: audit flags an instance issue with no DEX838 line, a line that does not parse, or a status a loop cannot read', () => {
+  const s = sandbox();
+  s.write('05_actions/issues/I001.md', '---\nid: I001\nstatus: open\n---\n# Fine\n\ndex(dex-loop, @issue:I001)["Write the letter"]\n');
+  s.write('05_actions/issues/I002.md', '---\nid: I002\nstatus: open\n---\n# No line\n\nJust words.\n');
+  s.write('05_actions/issues/I003.md', '---\nid: I003\nstatus: open\n---\n# Broken line\n\ndex(dex-loop, @issue:I003["unclosed\n');
+  s.write('05_actions/issues/I004.md', '---\nid: I004\nstatus: PARTLY DONE\n---\n# Bad status\n\ndex(dex-loop, @issue:I004)["Check the date"]\n');
+  const issue = s.audit().findings.filter((f) => f.kind === 'issue');
+  const at = (id) => issue.filter((f) => f.where.endsWith(`${id}.md`)).map((f) => f.text).join(' | ');
+  assert.equal(at('I001'), '', 'a good issue is not a finding');
+  assert.match(at('I002'), /no DEX838 line/);
+  assert.match(at('I003'), /does not parse/);
+  assert.match(at('I004'), /does not start with/);
 });
 
 test('--strict exits 1 on findings; plain audit never fails', () => {

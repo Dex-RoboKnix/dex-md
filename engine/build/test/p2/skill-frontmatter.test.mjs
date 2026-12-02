@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { run } from '../../lib/p2/skill-frontmatter.mjs';
 
-test('T14.1 SKILL.md frontmatter requires name, description, version, author', () => {
+test('T14.1 SKILL.md frontmatter reads name, description, version, author', () => {
   const content = `---
 name: dex-verify-command
 description: Verify installed commands in project
@@ -89,32 +89,25 @@ Content`;
   assert(result.missingFields.includes('description'));
 });
 
-test('Missing version field rejected', () => {
+test('M1 #120: version and author are optional, as in Claude Code (the dex skills carry neither)', () => {
   const content = `---
 name: dex-test
 description: Something
-author: Me
 ---
 
 Content`;
 
   const result = run({ content, expectedName: 'dex-test' });
-  assert.equal(result.ok, false);
-  assert(result.missingFields.includes('version'));
+  assert.equal(result.ok, true, result.error);
+  assert.equal(result.version, undefined);
+  assert.equal(result.author, undefined);
 });
 
-test('Missing author field rejected', () => {
-  const content = `---
-name: dex-test
-description: Something
-version: 1.0.0
----
-
-Content`;
-
-  const result = run({ content, expectedName: 'dex-test' });
-  assert.equal(result.ok, false);
-  assert(result.missingFields.includes('author'));
+test('M1 #120: a CRLF SKILL.md (Windows) is read the same as LF, with no stray carriage return', () => {
+  const lf = '---\nname: dex-loop-test\ndescription: Test copy\n---\n\nBody\n';
+  const result = run({ content: lf.replace(/\n/g, '\r\n'), expectedName: 'dex-loop-test' });
+  assert.equal(result.ok, true, result.error);
+  assert.equal(result.description, 'Test copy');
 });
 
 test('Frontmatter with quotes handled', () => {
