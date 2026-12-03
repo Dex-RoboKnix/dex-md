@@ -3,13 +3,17 @@ provenance: AAC
 layer: L2
 ---
 
+<p align="center"><a href="https://raw.githubusercontent.com/Dex-RoboKnix/dex-md/main/dex.md"><img src="docs/assets/readme-hero.png" width="100%" alt="Dex RoboKnix, dex.md. Any matter. One structure. Your originals kept. One markdown file: put it in a folder, point your coding agent at it, and it builds a structured vault of your matter. It asks you before anything changes."></a></p>
+
 # dex.md
 
 **One file that turns your AI coding agent into a working partner: it remembers the project, asks before it acts, and keeps a record you can check.**
 
 Put `dex.md` in a project folder, open Claude Code (or another coding agent) there, and say **"Follow dex.md."** The agent reads the folder, asks what the work is for, and builds a vault of everything it learns, next to the file. From then on every session starts where the last one stopped, and nothing outside the vault changes without your yes.
 
-Version 0.12.0 · pre-1.0 prototype · [AGPL-3.0-or-later](LICENSE) · [What changed](CHANGELOG.md)
+<a href="https://raw.githubusercontent.com/Dex-RoboKnix/dex-md/main/dex.md"><img src="docs/assets/readme-get.png" width="200" alt="Get dex.md"></a>
+
+Version 0.13.0 · pre-1.0 prototype · [AGPL-3.0-or-later](LICENSE) · [What changed](CHANGELOG.md)
 
 ## Start
 
@@ -31,6 +35,8 @@ The agent tells you what it can do and writes nothing until you say yes. It fetc
 | **A journal** | Your words, kept twice: the original, never edited, and a spelling-checked copy for anything shared. |
 | **Issues** | The open work, each with its route (ask you, do it, research it, or spec it), on GitHub or in the vault's own action list. |
 | **A story** | The matter retold in a few pages, one chapter added at each checkpoint. |
+
+<p align="center"><img src="docs/assets/readme-method.png" width="100%" alt="Watch the method work. Every piece of work goes round the same loop: 01 Grill, your answers kept twice; 02 Spec, five phases from your answers; 03 Implement, one phase at a time; 04 Review, against the spec with tests that can fail; 05 Checkpoint, vault updated, nothing applied without you. Every claim is tagged DOCUMENT, CITED, MODEL or UNSURE, and only you mark anything verified. Coverage is measured at each checkpoint against a 90% bar."></p>
 
 ## Why use it
 
