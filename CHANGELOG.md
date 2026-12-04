@@ -4,6 +4,11 @@ provenance: AAC
 
 # Changelog
 
+## 0.13.2 (2026-12-04)
+
+- **Fix: the audit's `ladder` message.** 0.13.1 said this finding now asks for the slant question, but the released vault tool still said "run the why-ladder". The edit had gone into a generated file and was overwritten by the build. The message now reads: "ask the slant question (Stage 1) and save the needs and wants the human confirms; the why-ladder only if they say no; never fill them from earlier answers". A test now checks the wording, not only the finding's kind.
+- **Version.** dex.md, `package.json` and the vault tool report 0.13.2; dex.md pins dex-md `v0.13.2`. In the vault: the 0.13.2 row of the upgrade table.
+
 ## 0.13.1 (2026-12-04)
 
 - **Slant-first (M1 #120, from the 0.13.0 test on a real vault).** The owner's finding: too many questions before the work started. The first question after the overview is now **the slant question**: Stage 1 proposes the slant from the folder, with the needs (musts) and wants (nice-to-haves) the material shows, each tagged, and asks one question: "Does this slant line up with what you need and want?" On yes, or yes with changes, the slant is finalised and the confirmed needs and wants are saved on the `hu` nodes. The six-rung why-ladder runs **only as a fallback**: when the answer is no, or a blank folder gives nothing to read a slant from.

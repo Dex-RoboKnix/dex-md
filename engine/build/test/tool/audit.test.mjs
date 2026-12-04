@@ -212,3 +212,12 @@ test('#117: audit flags a folder with no CLAUDE.md beside dex.md, or one without
   fs.writeFileSync(claude, '<!-- dex:managed:start -->\n# CLAUDE.md\n<!-- dex:managed:end -->\n');
   assert.equal(msg(s.audit()), '');
 });
+
+test('0.13.2: the ladder finding asks for the slant question, with the why-ladder only as the fallback', () => {
+  const s = oldVault();
+  const f = s.audit().findings.find((x) => x.kind === 'ladder');
+  assert.ok(f, 'a confirmed slant with no Needs or Wants gives a ladder finding');
+  assert.match(f.text, /ask the slant question \(Stage 1\)/);
+  assert.match(f.text, /the why-ladder only if they say no/);
+  assert.doesNotMatch(f.text, /run the why-ladder \(Stage 1\)/);
+});

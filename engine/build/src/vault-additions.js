@@ -735,7 +735,7 @@ function auditFindings(L) {
       const s = sections(parseFront(readText(f)).body);
       return [s.needs, s.wants].some((x) => x && x !== '-');
     });
-    if (!any) add('ladder', 'L1.hu to L4.hu', 'the slant is confirmed but no Needs or Wants are saved: run the why-ladder (Stage 1) with the human; never fill it from earlier answers');
+    if (!any) add('ladder', 'L1.hu to L4.hu', 'the slant is confirmed but no Needs or Wants are saved: ask the slant question (Stage 1) and save the needs and wants the human confirms; the why-ladder only if they say no; never fill them from earlier answers');
   }
   // 4. actions: a route in Skill, a Status a loop can read
   const acts = path.join(VAULT, '05_actions', 'actions.md');
