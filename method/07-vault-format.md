@@ -52,7 +52,7 @@ dex-vault/
 
 **Fit.** Each node answers its own question (its `wire` string). Material that answers another node's question goes to that node. A list (parties, rules, events) is never split one item per node across a layer's points. `vault.mjs audit` flags a run of three or more sibling nodes whose answers start with the same label, and any node over 8 KB.
 
-**Needs and Wants.** The why-ladder (section 4, Stage 1) saves the human's musts under `## Needs` and nice-to-haves under `## Wants` on the `hu` node of the rung they were asked at: L4.hu (Process), L3.hu (Policy), L2.hu (Principles), L1.hu (Values). Every node carries both sections; `-` when empty.
+**Needs and Wants.** The slant question (section 4, Stage 1), or the why-ladder when it runs as the fallback, saves the human's musts under `## Needs` and nice-to-haves under `## Wants` on the `hu` node of the rung they were asked at: L4.hu (Process), L3.hu (Policy), L2.hu (Principles), L1.hu (Values). Every node carries both sections; `-` when empty.
 
 **Empty cells.** The Answer or Content cell is never blank. Every other cell holds `-` when there is nothing to put in it (Tag, Sources, Verified, Next, Checked, Date). Start each Point cell with its two-digit number, for example `01 Definition`. Write `\|` for a pipe inside a cell.
 
@@ -215,10 +215,10 @@ One or two plain sentences. This is the cell the layer file shows. Never blank.
 The owner's own words, spelling-checked (rule 12), with the journal ID (J002); the original, exactly as typed, stays in the journal. `-` if none yet. `UNANSWERED` for an empty `hu` node.
 
 ## Needs
-The owner's musts (requirements) from the why-ladder, in their words with the journal ID. `-` if none.
+The owner's musts (requirements) from the slant question or the why-ladder, in their words with the journal ID. `-` if none.
 
 ## Wants
-The owner's nice-to-haves (desirables) from the why-ladder, in their words with the journal ID. `-` if none.
+The owner's nice-to-haves (desirables) from the slant question or the why-ladder, in their words with the journal ID. `-` if none.
 
 ## Agent reading
 Your reading, each statement tagged DOCUMENT, CITED, MODEL or UNSURE. In a regulated matter, each rule here ends with `Point to adviser: <who>` and the flag UNVERIFIED.

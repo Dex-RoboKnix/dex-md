@@ -48,6 +48,10 @@ The agent tells you what it can do and writes nothing until you say yes. It fetc
 | Files are moved, pushed or posted while you were not looking. | One yes per action. The agent writes only inside the vault; anything else waits for you. |
 | An interruption, or a closed session, loses the thread. | The open question is held in the vault and asked again. A new session picks up where the last one stopped. |
 
+## New in 0.13.1: fewer questions, slant first
+
+The first question is now whether the proposed slant lines up with what you need and want. Then five questions on the biggest gaps, and the issues to work, on one yes. An upgrade is one plan on one yes.
+
 ## New in 0.13.0: the human-approved loop finds its way in
 
 - **`/dex`, from any folder.** Started one folder up, or in another harness? `/dex` (or one sentence) finds the matter's dex.md before anything else, and keeps the files that help an agent (`CLAUDE.md`, `AGENTS.md`, the skills) in step, one change at a time with the reason. Your own work files are never touched.

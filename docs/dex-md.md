@@ -11,9 +11,9 @@ dex.md is one short file you drop into a project folder. You tell your agent: "F
 
 1. Says what it can do and whether it is signed in to GitHub, and writes nothing yet.
 2. Reads the folder and tells you what it sees (it changes nothing).
-3. Asks you why you want the work done, step by step (the slant flow), until it can say in one line what the work is for.
+3. Shows you what it thinks the work is for, with the needs and wants it read from the folder, and asks one question: does that line up with what you need and want?
 4. Builds a vault called `dex-vault/` next to the file: a shared second brain for you and the agent.
-5. Sorts anything from an older version or another system by asking you what to keep, where it goes and what to archive, then asks about whatever is weak, one point at a time. Your words are kept twice: exactly as typed, and spelling-checked.
+5. Asks five questions on the biggest gaps and turns your answers into issues, shown as one list on one yes. Anything from an older version or another system becomes one clean-up issue. Your words are kept twice: exactly as typed, and spelling-checked.
 6. Writes a short story of the matter, builds the Folio (a one-page view of the vault) and turns open work into issues.
 7. From then on, `dex-loop` works the issues with you: ask, plan, build, review, write back.
 

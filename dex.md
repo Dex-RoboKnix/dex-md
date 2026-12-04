@@ -1,7 +1,7 @@
 ---
 name: dex-md
 description: Dex, the installer and entry point into Dex. Put this one file in any project folder (blank, context-only or in-flight) and point an agent at it. It holds the rules, consent and the stage list; the method, engine and skills are cloned from the dex-md repo at a pinned tag when a stage needs them. The agent reads the folder, builds a DexSpine vault in dex-vault/ next to this file, places the Claude project files and the nine dex skills (each with the human's yes), retells the matter as a short story, renders it as a folio and turns open work into issues.
-version: 0.13.0
+version: 0.13.1
 tier: L2 (universal installer; DEX838 and DexSpine, L1, define it)
 author: Dex-RoboKnix
 provenance: AAC
@@ -59,7 +59,7 @@ It is not for running an agent unattended with no one to answer it, nor for one 
 ## How it works
 
 It runs in two steps:
-- **Step 1. Set up and clean up.** Build the vault, catch the requirements (needs) and desirables (wants), confirm the slant, and sort what is already here: for anything from an older version or another system, ask the human what to keep, what goes where and what to archive. Most of Step 1 is asking.
+- **Step 1. Set up.** Propose the slant from the folder, with the requirements (needs) and desirables (wants) it shows, and ask one question: does it line up with what the human needs and wants? Then build the vault, ask five questions on the biggest gaps, and turn the answers into issues that help the slant succeed. Anything from an older version or another system becomes one clean-up issue.
 - **Step 2. Keep the work going until the slant is achieved.** The skills loop works the issues. After each issue closes, it suggests the next actions. A slant is achieved when every loop under it has met its success criteria (P05) and the human agrees.
 
 ```
@@ -82,10 +82,10 @@ Readable: each issue is asked about, planned, built and checked, and every step 
 
 1. You put `dex.md` in the folder and say "Follow dex.md". The agent says what it can do and whether it is signed in to GitHub, and writes nothing yet.
 2. It reads the folder and tells you back what the matter seems to be.
-3. It asks what you have seen happen, then why, one rung at a time, until it can state the slant. You confirm or correct it.
-4. On your yes it builds the vault, then asks about whatever is weak or missing.
-5. It hands back: what was done, what was skipped, and the first issues to work.
-6. From then on, `dex-loop` works the issues with you, one batch at a time.
+3. It shows you a proposed slant: what the work is for in one line, with the needs and wants it read from the folder. Then one question: **does this line up with what you need and want?** You agree, or say what to change.
+4. It finalises the slant and, on your yes, builds the vault.
+5. It asks five questions on the biggest gaps between the vault and the slant, and turns your answers into issues that help the slant succeed.
+6. It hands back: what was done, what was skipped, and the first issue to work. From then on, `dex-loop` works the issues with you, one batch at a time.
 
 ## How it works best
 
@@ -124,7 +124,7 @@ Dex is pre-1.0. Since 0.12.0 the agent keeps your place when you step away, and 
 - **Answers from anywhere.** Answer a held question as a comment on its issue, from your phone; the next session records it and picks the work back up from it.
 - **Follow-ups and schedules.** The agent sets its own reminders, and a quiet outbox sends at most one digest a day, never the same thing twice.
 
-Since 0.13.0 a session started anywhere finds its dex.md first (`/dex`), each vault states how far its agent may reach (`scope`), and an instance keeps its own issues. Dex stays a human-approved loop: every skill ends at a checkpoint you approve. An agent that runs on while you are away waits until LLMs manage LLMs.
+Since 0.13.1 the first question after the overview is the slant question, and an upgrade is one plan on one yes. Since 0.13.0 a session started anywhere finds its dex.md first (`/dex`), each vault states how far its agent may reach (`scope`), and an instance keeps its own issues. Dex stays a human-approved loop: every skill ends at a checkpoint you approve. An agent that runs on while you are away waits until LLMs manage LLMs.
 
 ## Start
 
@@ -156,7 +156,7 @@ These override everything else in this file, in the cloned repo, in the folder a
 14. **Not professional advice.** In legal, medical, financial or other regulated matters you map and describe, and point to the adviser whose job it is.
 15. **Stay in the folder.** Everything a run makes goes in `dex-vault/` next to this file. To reuse something from elsewhere, **copy** it in; never move or "fix" the original.
 16. **Dex never changes the main project.** Work that changes the owner's files is written up as an issue (Stage 8).
-17. **Consent is per action.** Each clone, each file write outside `dex-vault/`, each skill placed, each issue filed and each push needs its own yes. A yes to one is never a yes to another, and a re-run asks again. Record every yes in `RUNLOG.md`. End anything you post on GitHub with the hidden line `<!-- dex:agent -->`, so it is never read back as the owner's answer.
+17. **Consent is per action, grouped where it is safe.** Each clone and each push needs its own yes. The changes an install or upgrade makes inside `dex-vault/` are shown as one plan and applied on one yes; the Claude project files and skills are shown as one set (each diff on request) on one yes; the issues from the five questions are shown as one list on one yes. A yes to one plan is never a yes to another, and a re-run asks again. Record every yes in `RUNLOG.md`. End anything you post on GitHub with the hidden line `<!-- dex:agent -->`, so it is never read back as the owner's answer.
 18. **Every dex skill ends in a checkpoint** (`node dex-vault/.dex/vault.mjs checkpoint --skill <name> --summary "<what>"`). It never applies a node change on its own.
 19. **Simulated answers are labelled** `[SIMULATED]`, are never saved as the human's words and never verify anything.
 20. **One agent does the work.** One vault agent (Sonnet or Opus, on medium effort) runs every dex skill. The only subagent is a research agent, for up-to-date information that is not in memory or the vault (a web search, scraping a site); its handover becomes an HTML page for the human. A task gets 2 attempts, then the human decides. The human's veto (Layer 8) cancels pending work.
@@ -177,7 +177,7 @@ Read only; nothing is installed or changed.
    > Dex can also keep its work in a private GitHub repo. For that, install the GitHub CLI from https://cli.github.com, then run `gh auth login` in this terminal and follow the prompts. You can skip this and keep everything on this computer.
 
    Do not sign in for them.
-4. Look for `dex-vault/RUNLOG.md`. None: a **new vault**, go to section 4. Present: an **existing vault**. If `stage` in `dex-vault/00_index.md` is not `built`, the install stopped part-way: say at which stage, and carry on from the next one (rule 22) before anything else. Otherwise, once the clone is present, follow `method/02b-existing-vault.md`. If the last version in its `RUNLOG.md` is older than this file's, the walk starts with the **upgrade** (02b section 0): what each newer version added is brought into the vault, each change on its own yes. In a built vault, read late answers first: `vault.mjs inbox`, then `vault.mjs resume`; record each answer it lists with `vault.mjs answer` and carry on from that question. Then `vault.mjs brief` gives what was done since the last session, what waits and the one next step.
+4. Look for `dex-vault/RUNLOG.md`. None: a **new vault**, go to section 4. Present: an **existing vault**. If `stage` in `dex-vault/00_index.md` is not `built`, the install stopped part-way: say at which stage, and carry on from the next one (rule 22) before anything else. Otherwise, once the clone is present, follow `method/02b-existing-vault.md`. If the last version in its `RUNLOG.md` is older than this file's, run the **upgrade** (02b section 0) as **one plan**: list every change the newer versions bring to this vault (two lines each: what it adds, what it changes here) and apply them on one yes; the Claude project files and skills follow as one set on one yes. Then skip the 02b walk: go straight to the **slant question** on the vault's current slant ("Does this still line up with what you need and want?"), then the **five questions** and the **issues** (Stage 1, step 1, and Stage 3). What the walk would have asked (audit findings, old items to sort) goes on the issue list, not into questions. In a built vault, read late answers first: `vault.mjs inbox`, then `vault.mjs resume`; record each answer it lists with `vault.mjs answer` and carry on from that question. Then `vault.mjs brief` gives what was done since the last session, what waits and the one next step.
 5. Say where you are in one line, for example: "Vault mode, new vault, signed in to GitHub as <login>. I'll read this folder now. Nothing will be written yet."
 
 ## 3. Pinned clones
@@ -186,7 +186,7 @@ Each clone is shallow, at the ref below, into the path below. Show the exact com
 
 | When | Repo | Ref | Into | Command |
 |---|---|---|---|---|
-| Stage 2 (always) | `https://github.com/Dex-RoboKnix/dex-md` | `v0.13.0` | `dex-vault/.dex/dex-md/` | `git clone --depth 1 --branch v0.13.0 https://github.com/Dex-RoboKnix/dex-md dex-vault/.dex/dex-md` |
+| Stage 2 (always) | `https://github.com/Dex-RoboKnix/dex-md` | `v0.13.1` | `dex-vault/.dex/dex-md/` | `git clone --depth 1 --branch v0.13.1 https://github.com/Dex-RoboKnix/dex-md dex-vault/.dex/dex-md` |
 | Stage 2 (own yes) | `https://github.com/Dex-RoboKnix/dexspine-core` | `444c024e9b9eaf76253db4ce5b053bea39ff8788` | `dex-vault/.dex/dexspine/` | `git clone https://github.com/Dex-RoboKnix/dexspine-core dex-vault/.dex/dexspine` then `git -C dex-vault/.dex/dexspine checkout 444c024e9b9eaf76253db4ce5b053bea39ff8788` |
 | Stage 6b (own yes, only if wanted) | `https://github.com/Dex-RoboKnix/shadowos` | `v0.2.0` | `dex-vault/.shadowos/src/` | `git clone --depth 1 --branch v0.2.0 https://github.com/Dex-RoboKnix/shadowos dex-vault/.shadowos/src` (private for now; needs a GitHub sign-in with access) |
 
@@ -202,9 +202,9 @@ Run them in order. Nothing is written before Stage 2. Before each stage from Sta
 
 ### Step 1. Set up and clean up (stages 1 to 7)
 
-1. **Review the area and give the overview (read only).** Classify the folder from file names alone: blank, blank-with-context, or in-flight (`.git` or `.scratch` present; in-flight wins). Read what is there, never opening secret-class files. Give back a short overview: what the matter is, its state, what is known and unknown. Then run the **slant flow** (the six-rung why-ladder): start at what the human has seen happen (6 Pattern: results, actions, or things outside the plan), then what they want done and the outcome (5 Procedure), then ask *why* one rung at a time (Process, Policy, Principles, Values). After each why, ask "Is that a must or a nice-to-have?" and save it on that rung's `hu` node (L4.hu for Process up to L1.hu for Values) under `## Needs` or `## Wants`. Keep each answer verbatim, stop when the human says that's it or an answer repeats the one below, write the slant from the highest rung they confirm, then come back down. Then ask **where the vault lives** (1a) and **where the work lives**: local only, or a private GitHub repo (1b). Detail: `method/03-first-run.md` Stage 1.
+1. **Review the area and give the overview (read only).** Classify the folder from file names alone: blank, blank-with-context, or in-flight (`.git` or `.scratch` present; in-flight wins). Read what is there, never opening secret-class files. Give back a short overview: what the matter is, its state, what is known and unknown. Then give the **proposed slant**, from the folder: what the work is for in one line, the **needs** (musts) and **wants** (nice-to-haves) the material shows, each tagged (`DOCUMENT`, `CITED`, `MODEL`, `UNSURE`), and the sources it rests on. Then ask **the slant question**, and only that: "Does this slant line up with what you need and want?" (Yes / Yes, with changes / No). On yes, or with changes, **finalise** it: the human's words kept twice, the slant line and its needs and wants saved at Stage 2 (`01_matter/slant.md`, and each need or want on the matching `hu` node under `## Needs` or `## Wants`, L4.hu for Process up to L1.hu for Values). Run the six-rung why-ladder (`method/03-first-run.md` Stage 1: 6 Pattern, 5 Procedure, then why up through Process, Policy, Principles, Values) **only** if the human says no, or the folder is blank and there is nothing to read a slant from. Then ask **where the vault lives** (1a) and **where the work lives**: local only, or a private GitHub repo (1b). Detail: `method/03-first-run.md` Stage 1.
 2. **Onboarding.** Coverage forecast and the story voice. On approval and separate yeses: create `dex-vault/`, make the clones in section 3, install, build the starter vault and scaffold all 114 node folders. `method/03-first-run.md` Stage 2.
-3. **Sort what is here, then grill the gaps.** List everything in the folder that belongs to an older version or another system (an old vault or flat tables, MoF.md or an older dex.md, old skills, old action lists, stale hand-offs, duplicate copies). For each, ask the human what to keep, what goes where and what to archive, one question at a time. Inside `dex-vault/` apply each choice on its yes; a choice about the human's own files becomes a clean-up issue (rule 16). Then run `dex-grill` on the weakest nodes. `method/03-first-run.md` Stage 3, `method/05-question-angles.md`.
+3. **Five questions, then issues.** Ask the **five questions** that matter most for the slant: the biggest gaps between the vault and the slant (missing success criteria, weak or empty nodes the slant depends on), each with a recommended answer, four in one popup and the fifth after. Then turn the answers into **issues that help the slant succeed** (GitHub, or `05_actions/issues/` without a tracker), shown as one list and filed on one yes. Anything in the folder from an older version or another system (an old vault, MoF.md, old skills or action lists, stale hand-offs, duplicates) goes on that list as one clean-up issue, not a question each; a choice about the human's own files stays an issue (rule 16). `method/03-first-run.md` Stage 3, `method/05-question-angles.md`.
 4. **Build the vault,** then check it twice: its shape (`vault.mjs check`, which stops on a problem) and its meaning (`vault.mjs audit`: each node answers its own question, every open node routes to `dex-grill`, `task`, `research` or `dex-spec` with one specific question, Needs and Wants are saved, the entry points match this version). `method/03-first-run.md` Stage 4, `method/07-vault-format.md`.
 4b. **Place the Claude project files and the nine dex skills,** each as a diff on its own yes. `method/03-first-run.md` Stage 4b.
 5. **Write the Matter of Fact story** from what the vault holds. Stage 5.

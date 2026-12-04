@@ -31,7 +31,7 @@ test('no skill, rule or method page describes agent teams', () => {
 
 test('rule 17 and dex-grill mark what the agent posts, so inbox never reads it as the owner\'s answer', () => {
   for (const f of ['dex.md', 'method/01-rules.md']) {
-    const rule = read(f).split('\n').find((l) => l.startsWith('17. **Consent is per action.**'));
+    const rule = read(f).split('\n').find((l) => l.startsWith('17. **Consent is per action'));
     assert.ok(rule, `${f}: no rule 17`);
     assert.match(rule, /End anything you post on GitHub with the hidden line `<!-- dex:agent -->`, so it is never read back as the owner's answer\.$/, f);
   }
@@ -85,7 +85,7 @@ test('the why-ladder has six rungs, Pattern first', () => {
   const rows = read('docs/slant-flow.md').split('\n').filter((l) => /^\| \d \| /.test(l)).map((l) => l.split('|')[2].trim());
   assert.deepEqual(rows, ['Pattern', 'Procedure', 'Process', 'Policy', 'Principles', 'Values']);
   const order = (t, parts, f) => parts.reduce((at, p) => { const i = t.indexOf(p, at); assert.ok(i >= 0, `${f}: "${p}" missing or out of order`); return i; }, 0);
-  order(read('dex.md'), ['6 Pattern', '5 Procedure', 'Process, Policy, Principles, Values'], 'dex.md');
+  order(read('dex.md'), ['the slant question', 'why-ladder', '6 Pattern, 5 Procedure', 'Process, Policy, Principles, Values', '**only**'], 'dex.md');
   order(read('method/03-first-run.md'), ['6 Pattern', '5 Procedure', '4 Process, 3 Policy, 2 Principles, 1 Values'], 'method/03-first-run.md');
   for (const f of fs.readdirSync(path.join(ROOT, 'docs/use-cases')).filter((f) => /^\d\d-/.test(f))) order(read(`docs/use-cases/${f}`), ['6 Pattern', '5 Procedure'], f);
   assert.match(read('docs/dexspine.md'), /six rungs[^.]*\. You start at Pattern/);
@@ -116,10 +116,12 @@ test('no "five skills" left in dex.md, the method, the skills or the docs', () =
   for (const f of [...SHIPPED(), ...docs]) assert.doesNotMatch(read(f), /five (suggested )?skills|first five skills/i, f);
 });
 
-test('Step 1 sorts older versions and other systems by asking (dex.md and method 03)', () => {
-  assert.match(read('dex.md'), /3\. \*\*Sort what is here, then grill the gaps\.\*\*[^\n]*what to keep, what goes where and what to archive/);
+test('Step 1 (0.13.1, slant-first): five questions, then issues; older items become one clean-up issue (dex.md and method 03)', () => {
+  assert.match(read('dex.md'), /3\. \*\*Five questions, then issues\.\*\*[^\n]*one clean-up issue/);
+  assert.match(read('dex.md'), /ask \*\*the slant question\*\*, and only that/);
   const s3 = read('method/03-first-run.md');
-  assert.match(s3, /### Stage 3\. Sort what is here, then grill the gaps/);
+  assert.match(s3, /### Stage 3\. Five questions, then issues/);
+  assert.match(s3, /Ask \*\*the slant question\*\*, and only that/);
   assert.match(s3, /\*\*Keep as material:\*\*[\s\S]*\*\*Bring it in:\*\*[\s\S]*\*\*Archive:\*\*[\s\S]*\*\*Leave out:\*\*/);
   assert.match(s3, /never done by Dex: it becomes one clean-up issue/, 'rule 16: the owner\'s files are never moved by Dex');
 });
@@ -129,7 +131,8 @@ test('the upgrade backfills what each newer version added (02b section 0, dex.md
   assert.ok(w.indexOf('### 0. Upgrade') >= 0 && w.indexOf('### 0. Upgrade') < w.indexOf('### The walk'), 'section 0 comes before the walk');
   for (const v of ['| 0.9 |', '| 0.10 |', '| 0.10.1 |', '| 0.11.0 |', '| 0.11.1 |']) assert.ok(w.includes(v), `delta row ${v}`);
   assert.match(w, /scaffold`? \(it adds missing sections and never changes a line already written\)/);
-  assert.match(read('dex.md'), /the walk starts with the \*\*upgrade\*\* \(02b section 0\)/);
+  assert.match(read('dex.md'), /run the \*\*upgrade\*\* \(02b section 0\) as \*\*one plan\*\*/);
+  assert.ok(w.includes('| 0.13.1 |') && /one plan on one yes/.test(w), '0.13.1: the upgrade is one plan on one yes');
 });
 
 test('Needs and Wants are saved on the rung\'s hu node, in every place that says where', () => {

@@ -4,6 +4,15 @@ provenance: AAC
 
 # Changelog
 
+## 0.13.1 (2026-12-04)
+
+- **Slant-first (M1 #120, from the 0.13.0 test on a real vault).** The owner's finding: too many questions before the work started. The first question after the overview is now **the slant question**: Stage 1 proposes the slant from the folder, with the needs (musts) and wants (nice-to-haves) the material shows, each tagged, and asks one question: "Does this slant line up with what you need and want?" On yes, or yes with changes, the slant is finalised and the confirmed needs and wants are saved on the `hu` nodes. The six-rung why-ladder runs **only as a fallback**: when the answer is no, or a blank folder gives nothing to read a slant from.
+- **Five questions, then issues.** Stage 3 no longer walks older items one question at a time and then grills node by node. It asks five questions on the biggest gaps between the vault and the slant (four in one popup, the fifth after), then turns the answers into issues that help the slant succeed, shown as one list and filed on one yes. Items from an older version or another system become one clean-up issue on that list.
+- **An upgrade is one plan on one yes** (02b section 0). The changes a newer version brings are listed (two lines each) and applied on one yes; the Claude project files and skills follow as one set on one yes. The 02b walk is no longer asked as questions: after the upgrade comes the slant question on the current slant, then the five questions and the issues.
+- **Rule 17, grouped where it is safe.** Each clone and each push still needs its own yes. Vault-local changes from an install or upgrade, the Claude project files and skills, and the issues from the five questions are each shown as one set on one yes.
+- **The audit's `ladder` finding** now asks for the slant question and the needs and wants it confirms, not the why-ladder.
+- **Version.** dex.md, `package.json` and the vault tool report 0.13.1; dex.md pins dex-md `v0.13.1`. In the vault: the 0.13.1 row of the upgrade table.
+
 ## 0.13.0 (2026-12-02)
 
 - **Version.** dex.md, `package.json` and the vault tool report 0.13.0; dex.md pins dex-md `v0.13.0`. In the vault: the 0.13.0 row of the upgrade table.

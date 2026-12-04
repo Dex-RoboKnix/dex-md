@@ -9,6 +9,8 @@ source: dex.md 0.9 section 2b
 
 Read the version in the last row of `RUNLOG.md` and `dex_version` in `00_index.md`. If either is older than this dex.md, do this section first. A newer tool alone does not upgrade a vault: what each version added must be brought into it, or the vault keeps the older shape while the tool reports the new one.
 
+Since 0.13.1 the upgrade is **one plan on one yes**: steps 1 to 4 are shown together and applied on one yes, and the Claude project files and skills follow as one set on one yes (rule 17). After it, skip the walk below as questions: go to the slant question on the vault's current slant, then the five questions and the issues (dex.md section 2, step 4). What the walk would have asked (audit findings, older items to sort) goes on the issue list.
+
 1. **Show the delta.** List each row below that is newer than the vault, in two lines each: what the version added, and what the backfill would change here.
 
    | Since | What it added | Backfill on upgrade |
@@ -21,9 +23,10 @@ Read the version in the last row of `RUNLOG.md` and `dex_version` in `00_index.m
 | 0.11.2 | install needs no GitHub sign-in (dex-md is public); README header; the AGPL-3.0 licence text; provenance on the seven skills | nothing in the vault changes |
 | 0.12.0 | held questions are tracked files in `07_inbox/held/` with a DEX838 line, checked by the engine's parser module; rule 22: a closed or denied question is asked again once the human's message is handled; `vault.mjs inbox` turns the owner's comments on a held question's issue into events in `07_inbox/events/`; the agent ends what it posts on GitHub with `<!-- dex:agent -->` (rule 17); a session starts with `inbox`, `resume` and `answer`, which records a late answer twice and resumes its question (CLAUDE.md rule 8); timers (`vault.mjs timer`) and a quiet outbox (`vault.mjs digest`, `06_journal/reported.md`) | the first `park` or `resume` moves an old `.dex/state/<skill>.json` into `07_inbox/held/`; refresh the CLAUDE.md managed block (rule 1 gains the marker; rules 7 and 8); run `vault.mjs inbox --dry-run` before the first `inbox`: comments the agent posted before the marker existed look like the owner's answers, so for each held question it lists them under, set the held file's `parked` time to now |
 | 0.13.0 | `/dex` and section 2 step 0: a session finds its dex.md first; `scope:` (`folder` or `full`) in `00_index.md`; instance issues in `05_actions/issues/` and `vault.mjs issues`; `dex-wayfind` between grill and spec (`vault.mjs wayfind --check`); the re-entry brief (`vault.mjs brief`); rule 2 names the consultant write; Stage 4b is a checked step; nine skills | add `scope:` to the `00_index.md` header (`folder`, or `full` for the owner's main project), on a yes; refresh the CLAUDE.md managed block (the command list gains `brief`, `issues`, `wayfind`; rule 8 gains `brief`); place `dex` and `dex-wayfind` in `.claude/skills/`, one yes each; `05_actions/issues/` is made when the first instance issue is written |
+| 0.13.1 | slant-first: the first question is the slant question on a proposed slant with its needs and wants; the why-ladder only as a fallback; five questions on the biggest gaps, then issues on one yes; an upgrade is one plan on one yes; rule 17 groups vault-local changes | nothing in the vault changes; refresh the CLAUDE.md managed block if it quotes rule 17; then ask the slant question on the current slant |
 | 0.11.3 | rule 22, get back on track; the `stage` field records the last stage finished | refresh the CLAUDE.md managed block (it gains rule 7); set `stage` in `00_index.md` to `built`, or to the last stage finished if the install stopped part-way |
 
-2. **Refresh the entry points**, each shown as a diff, each on its own yes:
+2. **Refresh the entry points**, each shown as a diff, in the one plan:
    - `00_index.md`: `dex_version`, `updated` and the matter in five lines;
    - `HANDOFF.md`: rewritten from the section 7 template with `dex-vault/` paths, keeping the owner's own lines;
    - the CLAUDE.md managed block, from `templates/dex-claude.md`;

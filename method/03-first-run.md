@@ -23,14 +23,15 @@ This is your first action. Say in one line what you are about to read and that n
   - **State:** where things stand.
   - **Size:** files read, listed as secrets and not opened, cited but not seen.
   - **Flags:** safety concerns, confidential material, dates a source states. Only if present.
-- Then propose the **slant** (section 4) with the files that led you there and what would make it wrong. A slant has two parts: what the matter is, and what the owner wants done with it.
+- Then propose the **slant** (section 4): what the work is for in one line, with the **needs** (musts) and **wants** (nice-to-haves) the material shows, each tagged (`DOCUMENT`, `CITED`, `MODEL`, `UNSURE`), and the files that led you there. A slant has two parts: what the matter is, and what the owner wants done with it.
 - If the folder holds two separate matters, say so. Each matter gets its own folder, its own copy of this file and its own slant: two spines, never one mixed.
-- Ask: "Is that right? What did I miss?" Keep the reply word for word. It becomes journal entry `J001` (channel `answer`) once you are allowed to write in Stage 2.
-- Then run the **slant flow**, the six-rung why-ladder (`docs/slant-flow.md`). One question per turn, each answer kept word for word:
+- Ask **the slant question**, and only that: "Does this slant line up with what you need and want?" (Yes / Yes, with changes / No). Keep the reply word for word. It becomes journal entry `J001` (channel `answer`) once you are allowed to write in Stage 2.
+- On yes, or yes with changes, **finalise** the slant: in Stage 4 the slant line goes in `01_matter/slant.md`, and each need or want the human confirmed goes on the matching `hu` node under `## Needs` or `## Wants` (L4.hu for Process up to L1.hu for Values), with the journal ID.
+- **Fallback: the why-ladder** (`docs/slant-flow.md`). Run it only if the human says no, or the folder is blank and there is nothing to read a slant from. One question per turn, each answer kept word for word:
   1. **6 Pattern:** "What have you seen happen: results, actions, or things outside the plan?"
   2. **5 Procedure:** what they want done, and what the outcome looks like.
   3. **4 Process, 3 Policy, 2 Principles, 1 Values:** ask *why*, one rung up at a time. After each why answer, ask "Is that a must or a nice-to-have?" A must is a requirement (a need) and a nice-to-have is a desirable (a want). In Stage 4 it is saved on that rung's `hu` node (L4.hu for Process, L3.hu Policy, L2.hu Principles, L1.hu Values) under `## Needs` or `## Wants`, in their words.
-  4. Stop when they reach Values, say that's it, or an answer repeats the one below. Write the slant from the highest rung they confirm, then come back down through the nodes.
+  4. Stop when they reach Values, say that's it, or an answer repeats the one below. Write the slant from the highest rung they confirm, then ask the slant question on it.
 
 ### Stage 1a. Where the vault lives
 
@@ -57,7 +58,7 @@ Record the choice in `00_index.md` as `home: local | github`. The repo commands 
 1. Make a quick **coverage forecast**: for each of the six layers, is the material for Plan and for Execute rich, thin or absent? Which parts can only the human answer? Show it as a small table.
 2. Say in two lines what Stage 3 will sort: the items you saw in Stage 1 that belong to an older version or another system (none, for a blank folder).
 3. Ask which **voice** the story should be told in: `plain` (the default), `storybook`, or a voice they describe. Wait for the answer.
-4. Nothing else is chosen here: the human's needs and wants come from the why-ladder (Stage 1) and the gaps are worked by `dex-grill` (Stage 3).
+4. Nothing else is chosen here: the human's needs and wants come from the slant question (Stage 1) and the gaps become the five questions and issues (Stage 3).
 5. On approval, ask for consent to create `dex-vault/`. **Consent is per action** (rule 17): this yes covers creating the folder only. Then ask separately whether you may fetch the DexSpine reference. It is **pinned**: show the owner the repository, the exact ref and the destination first, for example:
 
    > Fetch `<repo>` at `<ref>` into `dex-vault/.dex/dexspine/` (about a megabyte)? It supplies the standard's own base questions and the DEX838 notation. Without it the vault tool uses a built-in copy of the same questions.
@@ -70,11 +71,11 @@ Record the choice in `00_index.md` as `home: local | github`. The repo commands 
    5. Fold and build the Folio (section 9) so the human can watch progress. The Folio shows the onboarding state and an unlit spine.
    6. If the owner chose a private GitHub repo (Stage 1b): write `dex-vault/.gitignore` with the lines `.shadowos/`, `.dex/dexspine/`, `.dex/backup/` and `.dex/state/`, then show each command and run it only after a yes to that command: `git -C dex-vault init -b main`, `gh repo create <name> --private --source dex-vault --remote origin`, `git -C dex-vault add -A`, `git -C dex-vault commit -m "DEX: starter vault"`, and, as its own yes, `git -C dex-vault push -u origin main`. Say what the push sends before you ask.
 
-### Stage 3. Sort what is here, then grill the gaps
+### Stage 3. Five questions, then issues
 
-Most of Step 1 is asking.
+Step 1 asks little: the slant question, then five questions.
 
-**1. Sort.** List everything in the folder that belongs to an older version of Dex or to another system. Look for:
+**1. Sort, as one issue.** List everything in the folder that belongs to an older version of Dex or to another system. Look for:
 - an old vault (`mof/`, flat layer files, an earlier `dex-vault/`);
 - installer files (MoF.md, an older dex.md);
 - skills under `.claude/skills/` that are not the nine dex skills;
@@ -83,7 +84,7 @@ Most of Step 1 is asking.
 - duplicate copies of the same material;
 - handover notes and archives.
 
-Write each item as a row in `05_actions/onboarding.md` (the setup list, section 7). Then, for each item, ask the human one question (up to three independent ones in one popup), with your recommendation first:
+Write each item as a row in `05_actions/onboarding.md` (the setup list, section 7), each with your recommended choice. Don't ask about them one by one: together they become **one clean-up issue** on the list in step 2 below. When that issue is worked, the human picks, per item:
 - **Keep as material:** it is read as a source and placed at the node it bears on.
 - **Bring it in:** its content moves into the vault, at the node or section the human names (an old action becomes a routed action; an old node answer goes to the node whose question it answers).
 - **Archive:** it stays where it is and is listed as not used. Inside `dex-vault/`, it is copied to `dex-vault/.dex/backup/<date>/` first.
@@ -91,10 +92,10 @@ Write each item as a row in `05_actions/onboarding.md` (the setup list, section 
 
 Apply each choice inside `dex-vault/` on its own yes. A choice that touches the human's own files (move, rename, delete) is never done by Dex: it becomes one clean-up issue in `05_actions/actions.md` (rule 16), worked later by an agent pointed at the project. Record every choice and its status in the setup list.
 
-**2. Grill the gaps.** Run `dex-grill` on the weakest nodes, using the question angles in section 5. Ask one question at a time, give your suggested answer from the files and wait.
+**2. Five questions, then issues.** Ask the **five questions** that matter most for the slant: the biggest gaps between the vault and the slant (missing success criteria, weak or empty nodes the slant depends on), each with a recommended answer from the files, four in one popup and the fifth after. Use the question angles in section 5.
 - **Two channels.** An answer to a question you asked is co-produced: save it verbatim in `06_journal/answers/` with the question (channel `answer`). Anything the human says that was not an answer to your question is raw human input: save it verbatim in `06_journal/raw/` (channel `raw`, provenance `PHC`) and run it through the spine at build time. You make the call on which is which. If you are unsure, ask.
-- Angle outputs (inventories, timelines, maps) go in `05_actions/work/`.
-- After each round give a three-line summary: what was learned, what is still open, what comes next. Fold and rebuild the Folio.
+- Then turn the answers into **issues that help the slant succeed** (GitHub if the vault has a tracker, otherwise `05_actions/issues/`), with the clean-up issue from step 1 among them. Show them as one list and file them on one yes (rule 17).
+- From then on `dex-loop` works the issues, and `dex-grill` takes the weak nodes one issue at a time.
 - The human can stop at any point. The vault stays in progress and the Folio shows exactly where it stopped.
 
 ### Stage 4. Build the vault

@@ -13,9 +13,9 @@ You need: a computer with Node 18 or later, `git`, and an agent that can read an
 5. **Copy `dex.md` into it.**
 6. **Tell your agent:** `Read dex.md and follow it.`
 7. **Answer the questions.** Your agent will:
-   - Stage 1: look at the folder and ask why you want the work done (the why-ladder).
+   - Stage 1: look at the folder, propose what the work is for, and ask whether that lines up with what you need and want (the slant question).
    - Stage 2: ask before it creates `dex-vault/`, clones the repo and installs the engine.
-   - Stage 3: ask you, item by item, what to keep from older versions or other systems and where it goes, then grill you one question at a time.
+   - Stage 3: ask five questions on the biggest gaps, then show the issues to file as one list (older items become one clean-up issue).
    - Stage 4: build the vault, then ask before placing Claude project files and skills.
    - Stages 5 and 6: write the story and build the folio.
    - Stage 6b: ShadowOS, only if you want it.

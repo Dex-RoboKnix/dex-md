@@ -4,7 +4,7 @@ provenance: AAC
 
 # The slant flow (the why-ladder)
 
-The slant is the angle that best serves the matter (`method/04-slant.md`). The slant flow is how Stage 1 finds it. The what and the outcome sit in the person's own understanding; the reasons for them sit in the levels above.
+The slant is the angle that best serves the matter (`method/04-slant.md`). Since 0.13.1, Stage 1 first proposes a slant from the folder and asks one question: does it line up with what you need and want? The slant flow below is the **fallback**: it runs when the answer is no, or when a blank folder gives nothing to read a slant from. The what and the outcome sit in the person's own understanding; the reasons for them sit in the levels above.
 
 ## The ladder
 
